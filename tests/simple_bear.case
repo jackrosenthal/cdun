@@ -1,0 +1,14 @@
+# Simple starter path: shovel -> CPU -> bear -> bracelet attempt -> quit.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+inventory
+se
+feed bear
+sw
+take bracelet
+quit

@@ -1,0 +1,35 @@
+# Log into the VAX, list files, and explore unix filesystem.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+w
+w
+put cpu in vax
+type
+toukmond
+robert
+ls
+pwd
+cd /
+ls
+cd rooms
+ls
+cd ..
+cd usr
+ls
+cd toukmond
+ls
+exit
+quit

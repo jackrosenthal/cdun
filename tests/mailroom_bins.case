@@ -1,0 +1,19 @@
+# Get to the mailroom and examine the bins.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+e
+examine bins
+quit

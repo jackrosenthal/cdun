@@ -1,0 +1,34 @@
+# FTP without binary mode, then rlogin to see protoplasm.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+sw
+take bracelet
+ne
+nw
+nw
+ne
+ne
+in
+w
+w
+put cpu in vax
+type
+toukmond
+robert
+ftp gamma
+anonymous
+worms
+send bracelet.o
+quit
+rlogin gamma
+worms
+look
+quit

@@ -1,0 +1,20 @@
+# Start to powering on pokey (CPU in VAX).
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+w
+w
+put cpu in vax
+quit

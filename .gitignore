@@ -1,0 +1,5 @@
+*.o
+*.map
+/dunnet
+/dunnet.com
+/dunnet.cc65

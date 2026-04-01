@@ -1,0 +1,273 @@
+# Full dunnet walkthrough commands derived from the gist guide.
+# One command per line. Lines starting with # are comments.
+
+take shovel
+e
+e
+dig
+look
+take cpu
+se
+take food
+se
+examine bear
+feed bear
+look
+take key
+nw
+nw
+ne
+drop key
+ne
+in
+sw
+take key
+ne
+in
+e
+examine bins
+w
+w
+put cpu in cabinet
+type
+toukmond
+robert
+ls
+ftp gamma
+idontknowwhatistheusername
+idontknowwhatisthepassword
+uncompress paper.o.Z
+cat paper.o
+exit
+inventory
+read paper
+type
+ftp gamma
+anonymous
+worms
+type binary
+send bracelet.o
+send lamp.o
+send shovel.o
+send key.o
+quit
+rlogin gamma
+worms
+take all
+e
+n
+e
+take preserver
+down
+drop preserver
+drop shovel
+drop bracelet
+drop key
+up
+take weight
+down
+put weight on button
+take all
+nw
+u
+take statue
+take floppy
+se
+d
+nw
+ne
+w
+drop floppy
+s
+e
+turn dial clockwise
+turn dial clockwise
+turn dial clockwise
+examine diamond
+turn dial counterclockwise
+turn dial counterclockwise
+turn dial counterclockwise
+w
+n
+take floppy
+e
+d
+nw
+u
+se
+d
+nw
+nw
+s
+s
+inventory
+save mygame
+swim
+s
+put bracelet in chute
+put diamond in chute
+s
+take gold
+e
+e
+n
+d
+sleep
+d
+sw
+e
+u
+dig
+take platinum
+d
+w
+w
+d
+e
+take towel
+d
+s
+s
+s
+put floppy in pc
+reset
+1200
+dir
+type foo.txt
+exit
+n
+n
+n
+n
+u
+examine box
+put key in box
+u
+u
+ne
+ne
+take axe
+d
+n
+d
+s
+put gold in urinal
+put platinum in urinal
+flush urinal
+save mygame
+n
+u
+w
+{{combination}}
+cut cable with axe
+exit
+take key
+e
+n
+take all
+w
+n
+e
+e
+e
+e
+e
+n
+take all
+n
+w
+w
+w
+take egg
+n
+e
+e
+e
+in
+w
+w
+w
+w
+w
+s
+s
+s
+nw
+out
+n
+take bone
+e
+n
+take all
+e
+take glycerine
+south
+take acid
+switch switch
+w
+n
+examine bone
+s
+w
+s
+in
+se
+n
+n
+e
+e
+e
+e
+out
+put acid in jar
+put glycerine in jar
+drop jar
+in
+n
+n
+d
+take all
+up
+put amethyst in disposal
+put ruby in disposal
+put silver in disposal
+put egg in disposal
+put coins in disposal
+d
+ne
+examine
+sw
+u
+u
+w
+s
+w
+w
+s
+se
+s
+e
+s
+w
+type
+rlogin endgame
+take all
+s
+s
+s
+s
+n
+n
+n
+n
+take all
+n
+n
+take mona lisa
+s
+s
+s
+s
+s
+score
+quit
