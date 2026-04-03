@@ -2,6 +2,7 @@
  * dun_verbs.c - Verb handler implementations
  */
 
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include "dun_types.h"
@@ -605,7 +606,8 @@ void verb_eat(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum != OBJ_FOOD) {
         dun_print("\r\030forcefully shove ");
-        dun_print(objs[(int)objnum].inv_msg);
+        dun_print_char((char)tolower((unsigned char)objs[(int)objnum].inv_msg[0]));
+        dun_print(objs[(int)objnum].inv_msg + 1);
         dun_println(" down\rJthroat\rFstart choking.");
         dun_die(s, 1);
         return;
