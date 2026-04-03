@@ -39,8 +39,8 @@ int dun_reg_score   (const struct game_state *s);
 int dun_endgame_score(const struct game_state *s);
 void dun_print_score_total(int total, int endgame_active);
 
-/* Death handler: print "\n", optionally "You are dead.", score, exit */
-void dun_die(struct game_state *s, const char *murderer);
+/* Death handler: print "\n", if murdered print "You are dead.", then score, exit */
+void dun_die(struct game_state *s, int murdered);
 
 /* Handle OBJ_SPECIAL room object for current room */
 void special_object(struct game_state *s);

@@ -69,10 +69,10 @@ void dun_print_score_total(int total, int endgame_active)
 /* Death handler                                                        */
 /* ------------------------------------------------------------------ */
 
-void dun_die(struct game_state *s, const char *murderer)
+void dun_die(struct game_state *s, int murdered)
 {
     dun_print("\n");
-    if (murderer)
+    if (murdered)
         dun_println("\rqdead.");
     if (!s->endgame_active)
         dun_print_score_total(dun_reg_score(s), FALSE);
@@ -150,7 +150,7 @@ void special_object(struct game_state *s)
                 s->current_room = ROOM_VERMONT_STATION;
             } else {
                 dun_println("\r\023 bus falls down\r\005hole\rwground\r9explodes.");
-                dun_die(s, "a bus accident");
+                dun_die(s, 1);
             }
         }
 
@@ -607,7 +607,7 @@ void verb_eat(struct game_state *s, int8_t obj, char **toks)
         dun_print("\r\034forcefully shove ");
         dun_print(objs[(int)objnum].inv_msg);
         dun_println(" down\r\\throat\rVstart chok\r\027.");
-        dun_die(s, "choking");
+        dun_die(s, 1);
         return;
     }
     dun_println("Th\r\020tasted horrible.");
@@ -706,13 +706,13 @@ void verb_shake(struct game_state *s, int8_t obj, char **toks)
     if (objnum == (int8_t)POBJ_TREE) {
         dun_print(
 "\r\034beg\r\021\r\tshake\r\005tree\rVnotice\r\005coconut beg\r\021\r\tfall from\r1air.\nAs\r<try\r get\r\\h\r%up\r block it,\r<feel\r1impact as it l\r\026s\n\r\031\r\030r head.");
-        dun_die(s, "a coconut");
+        dun_die(s, 1);
         return;
     }
     if (objnum == (int8_t)POBJ_BEAR) {
         dun_print(
 "As\r<go up\rsbear, it removes\r\\head\r9places it\rzground.");
-        dun_die(s, "a bear");
+        dun_die(s, 1);
         return;
     }
     if (objnum < 0) {
@@ -775,7 +775,7 @@ void verb_break(struct game_state *s, int8_t obj, char **toks)
     if (obj_in_inv(s, objnum)) {
         dun_println(
 "\r\034take\r1object\r#\r\030r h\r\026s\r9sw\r\027\r1axe\r\017Unfortunately,\r<miss\n\r\033object\r9slice\r\016f\r\\h\r\026\r\017\r\034bleed\r death.");
-        dun_die(s, "an axe");
+        dun_die(s, 1);
         return;
     }
     if (!obj_in_room(s, room, objnum) &&
@@ -854,7 +854,7 @@ static void sauna_heat(struct game_state *s, int level)
         }
     } else if (level == 4) {
         dun_println("As\r1dial clicks\r\r\r\tplace,\r<immediately burst\r\r\r\tflames.");
-        dun_die(s, "burning");
+        dun_die(s, 1);
     }
 }
 
@@ -988,7 +988,7 @@ void verb_swim(struct game_state *s, int8_t obj, char **toks)
     if (!obj_in_inv(s, OBJ_LIFE)) {
         dun_println(
 "\r\034dive\rwwater\rV\r\020first\r/ice i\rDquite cold\r\017\r\034\r\002n\nstart\r get used\r it as\r<realize\rQ\r\030 never really learned how\n\r\tswim.");
-        dun_die(s, "drowning");
+        dun_die(s, 1);
         return;
     }
     if (room == ROOM_LAKEFRONT_N)
@@ -1158,5 +1158,5 @@ void verb_die(struct game_state *s, int8_t obj, char **toks)
 {
     (void)obj;
     (void)toks;
-    dun_die(s, NULL);
+    dun_die(s, 0);
 }

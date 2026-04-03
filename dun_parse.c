@@ -138,7 +138,7 @@ static void v_quit(struct game_state *s, int8_t obj, char **toks)
 {
     (void)obj;
     (void)toks;
-    dun_die(s, NULL);
+    dun_die(s, 0);
 }
 
 static void v_long(struct game_state *s, int8_t obj, char **toks)

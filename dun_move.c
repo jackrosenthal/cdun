@@ -62,7 +62,7 @@ int special_move(struct game_state *s, int from_room, int dir)
             dun_print(
 "The bear is very annoyed that you would be so presumptuous as to try\n"
 "and walk right by it.  He tells you so by tearing your head off.\n");
-            dun_die(s, "a bear");
+            dun_die(s, 1);
             return -1;
         }
         dun_println("You can't go that way.");
@@ -111,11 +111,11 @@ int special_move(struct game_state *s, int from_room, int dir)
     case ROOM_FIFTH_OAKTREE:
         if (!s->inbus) {
             dun_println("You fall down the cliff and land on your head.");
-            dun_die(s, "a cliff");
+            dun_die(s, 1);
             return -1;
         }
         dun_println("The bus flies off the cliff, and plunges to the bottom, where it explodes.");
-        dun_die(s, "a bus accident");
+        dun_die(s, 1);
         return -1;
 
     case ROOM_MAIN_MAPLE:
@@ -133,7 +133,7 @@ int special_move(struct game_state *s, int from_room, int dir)
 "As you exit the building, you notice some flames coming out of one of the\n"
 "windows.  Suddenly, the building explodes in a huge ball of fire.  The flames\n"
 "engulf you, and you burn to death.");
-        dun_die(s, "burning");
+        dun_die(s, 1);
         return -1;
 
     case ROOM_RED:
@@ -190,7 +190,7 @@ int do_move(struct game_state *s, int dir)
         dun_print(
 "You trip over a grue and fall into a pit and break every bone in your\n"
 "body.");
-        dun_die(s, "a grue");
+        dun_die(s, 1);
         return FALSE;
     }
 
