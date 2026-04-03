@@ -90,7 +90,7 @@ static int dos_cmd_type(const struct game_state *s, char **toks)
     } else {
         dun_print("File\r( found - ");
         print_upper(toks[1]);
-        dun_print("\n");
+        dun_println("");
     }
     return 0;
 }
@@ -170,5 +170,5 @@ void dun_dos_interface(struct game_state *s)
     }
 
     /* Match original batch loop cleanup newline */
-    dun_print("\n");
+    dun_println("");
 }

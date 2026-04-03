@@ -25,7 +25,7 @@ int main(void)
     dun_port_init();
     dun_state_init(&gs);
 
-    dun_print("\n");
+    dun_println("");
 
     last_room = -1;  /* sentinel: no room displayed yet */
 

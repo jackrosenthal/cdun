@@ -156,7 +156,7 @@ static void ls_inven(const struct game_state *s)
             dun_print(unix_verb_names[i]);
         }
     }
-    dun_print("\n");
+    dun_println("");
     if (!s->uncompressed) {
         dun_println("\r\245\a10\r\200paper.o.Z");
     }
@@ -572,7 +572,7 @@ static int ucmd_echo(struct game_state *s, char **toks)
             }
         }
     }
-    dun_print("\n");
+    dun_println("");
     return 0;
 }
 
@@ -849,7 +849,7 @@ static void unix_shell(struct game_state *s)
             }
         }
     }
-    dun_print("\n");
+    dun_println("");
 }
 
 /* ------------------------------------------------------------------ */

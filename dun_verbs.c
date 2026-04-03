@@ -61,8 +61,13 @@ void dun_print_score_total(int total, int endgame_active)
         dun_println(" out\r\036a possible 90 points.");
     } else {
         dun_println(" endgame points out\r\036a possible 110.");
-        if (total == 110)
+        if (total == 110) {
+#ifdef DUN_NO_WIZARD
+            dun_println("\nCongratulations\r\r\r\030have won.");
+#else
             dun_println("\nCongratulations\r\r\r\030have won\rB wizard password\r\032'moby'");
+#endif
+        }
     }
 }
 
@@ -72,7 +77,7 @@ void dun_print_score_total(int total, int endgame_active)
 
 void dun_die(struct game_state *s, int murdered)
 {
-    dun_print("\n");
+    dun_println("");
     if (murdered)
         dun_println("\r`dead.");
     if (!s->endgame_active)
@@ -306,7 +311,7 @@ static void take_object(struct game_state *s, int8_t objnum)
             dun_print("I do\r( see\rA\r8");
         else
             dun_print("\rWnot take\r3.");
-        dun_print("\n");
+        dun_println("");
         return;
     }
 
@@ -325,7 +330,7 @@ static void take_object(struct game_state *s, int8_t objnum)
     } else {
         dun_print("\rWnot take\r3.");
     }
-    dun_print("\n");
+    dun_println("");
 }
 
 void verb_take(struct game_state *s, int8_t obj, char **toks)
