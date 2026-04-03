@@ -626,7 +626,7 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
             dun_println("You have not achieved enough points to connect to endgame.");
             return 0;
         }
-        dun_println("\nWelcome to the endgame.  You are a truly noble adventurer.");
+        dun_println("\nWelcome\r04endgame.  \r00a truly noble adventurer.");
         s->current_room = (int8_t)ROOM_TREASURE;
         s->endgame_active = TRUE;
         /* Place bill in endgame treasure room */
@@ -784,12 +784,7 @@ static void dun_login(struct game_state *s)
             dun_println("login incorrect");
         } else {
             s->logged_in = TRUE;
-            dun_println("\nWelcome to Unix\n\n"
-                "Please clean up your directories.  The filesystem is getting full.\n"
-                "Our tcp/ip link to gamma is a little flaky, but seems to work.\n"
-                "The current version of ftp can only send files from your home\n"
-                "directory, and deletes them after they are sent!  Be careful.\n\n"
-                "Note: Restricted bourne shell in use.\n");
+            dun_println("\nWelcome to Unix\n\nPlease clean up your directories.  The filesystem is getting full.\nOur tcp/ip link to gamma is a little flaky, but seems to work.\nThe current version of ftp can only send files from your home\ndirectory, and deletes them after they are sent!  Be careful.\n\nNote: Restricted bourne shell in use.\n");
         }
     }
 }

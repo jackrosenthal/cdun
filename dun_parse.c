@@ -93,57 +93,44 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     (void)s;
     (void)obj;
     (void)toks;
-    dun_println("Welcome to dunnet by Ron Schnell"
-                " (ronnie@driver-aces.com - @RonnieSchnell).");
-    dun_println("Here is some useful information (read carefully because"
-                " there are one");
+    dun_println("Welcome to dunnet by Ron Schnell (ronnie@driver-aces.com - @RonnieSchnell).");
+    dun_println("Here is some useful information (read carefully because there are one");
     dun_println("or more clues in here):");
-    dun_println("- If you have a key that can open a door, you do not need"
-                " to explicitly");
+    dun_println("- If you have a key that can open a door, you do not need to explicitly");
     dun_println("  open it.  You may just use 'in' or walk \r03direction of the door.");
     dun_newline();
     dun_println("- If you have a lamp, it is always lit.");
     dun_newline();
-    dun_println("- You will not get any points until you manage to get"
-                " treasures to a certain");
+    dun_println("- You will not get any points until you manage to get treasures to a certain");
     dun_println("  place.  Simply finding the treasures is not good enough\r04more");
     dun_println("  than one way to get a treasure\r04special place.  It is also");
     dun_println("  important th\r02objects get\r04special place *unharmed* and");
-    dun_println("  *untarnished*.  You can tell if you have successfully"
-                " transported the");
-    dun_println("  object by looking at your score, as it changes"
-                " immediately.  Note that");
-    dun_println("  an object can become harmed even after you have received"
-                " points for it.");
-    dun_println("  If this happens, your score will decrease, and in many"
-                " cases you can never");
+    dun_println("  *untarnished*.  You can tell if you have successfully transported the");
+    dun_println("  object by looking at your score, as it changes immediately.  Note that");
+    dun_println("  an object can become harmed even after you have received points for it.");
+    dun_println("  If this happens, your score will decrease, and in many cases you can never");
     dun_println("  get credit for it again.");
     dun_newline();
 #ifndef DUN_NO_SAVE
-    dun_println("- You can save your game with the 'save' command, and"
-                " restore it");
+    dun_println("- You can save your game with the 'save' command, and restore it");
     dun_println("  with the 'restore' command.");
     dun_newline();
 #endif
-    dun_println("- There are no limits on lengths of object names.");
+    dun_println("- \r06no limits on lengths of object names.");
     dun_newline();
-    dun_println("- Directions are: north,south,east,west,northeast,"
-                "southeast,northwest,");
+    dun_println("- Directions are: north,south,east,west,northeast,southeast,northwest,");
     dun_println("\a9\a3southwest,up,down,in,out.");
     dun_newline();
-    dun_println("- These can be abbreviated: n,s,e,w,ne,se,nw,sw,u,d,"
-                "in,out.");
+    dun_println("- These can be abbreviated: n,s,e,w,ne,se,nw,sw,u,d,in,out.");
     dun_newline();
     dun_println("- If you go down a hole \r03floor without an aid such as a ladder,");
-    dun_println("  you probably won't be able to get back up the way you"
-                " came, if at all.");
+    dun_println("  you probably won't be able to get back up the way you came, if at all.");
     dun_newline();
     dun_println("- To run this game in batch mode (no Emacs window), use:");
     dun_println("\a2emacs -batch -l dunnet");
     dun_println("NOTE: This game *should* be run in batch mode!");
     dun_newline();
-    dun_println("If you have questions or comments, please contact"
-                " ronnie@driver-aces.com");
+    dun_println("If you have questions or comments, please contact ronnie@driver-aces.com");
     dun_println("My home page is http://www.driver-aces.com/ronnie.html");
 }
 

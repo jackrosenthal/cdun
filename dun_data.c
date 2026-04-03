@@ -423,8 +423,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 36: Urinal (internal marker room, player never sees this) */
 {
 	"Urinal",
-	"This is a marker for the urinal.  User will not see this, but it\nis a room that can contain objects."
-	"is a room that can contain objects.",
+	"This is a marker for the urinal.  User will not see this, but it\nis a room that can contain objects.is a room that can contain objects.",
 	{ N, N, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1095,8 +1094,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 97: Question room 1 */
 {
 	"Question room 1",
-	"You have reached a question room.  You must answer a question correctly in\norder to get by.  Use the 'answer' command to answer the question."
-	"order to get by.  Use the 'answer' command to answer the question.",
+	"You have reached a question room.  You must answer a question correctly in\norder to get by.  Use the 'answer' command to answer the question.order to get by.  Use the 'answer' command to answer the question.",
 	{ N, N, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ SP, E, E, E, E, E, E, E },

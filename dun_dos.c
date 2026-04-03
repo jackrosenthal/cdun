@@ -68,10 +68,7 @@ static int dos_cmd_dir(char **toks)
     if (!toks[1] || strcmp(toks[1], "\\") == 0) {
         dun_println("\n Volume in drive A is FOO\n Volume Serial Number is 1A16-08C9\n Directory of A:\\\n\nCOMMAND  COM\a247845 04-09-91\a02:00a\nFOO\a3TXT\a540 01-20-93\a01:01a\n\a52 file(s)\a347845 bytes\n\a9\a61065280 bytes free\n");
     } else {
-        dun_println("\n Volume in drive A is FOO\n"
-                    " Volume Serial Number is 1A16-08C9\n"
-                    " Directory of A:\\\n\n"
-                    "File not found");
+        dun_println("\n Volume in drive A is FOO\n Volume Serial Number is 1A16-08C9\n Directory of A:\\\n\nFile not found");
     }
     return 0;
 }

@@ -141,8 +141,7 @@ void special_object(struct game_state *s)
     } else if (room == ROOM_MARINE) {
         if (s->black)
             dun_println(
-"The room is lit by a black light, causing the fish, and some of\n"
-"your objects, to give off an eerie glow.");
+"The room is lit by a black light, causing the fish, and some of\nyour objects, to give off an eerie glow.");
 
     } else if (room == ROOM_FOURTH_VERMONT) {
         if (s->hole) {
@@ -177,7 +176,7 @@ void special_object(struct game_state *s)
             /* RMS statuette melts into diamond */
             if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
                 dun_println(
-"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  You are left with a beautiful diamond!");
+"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  \r00left with a beautiful diamond!");
                 if (obj_in_inv(s, OBJ_RMS)) {
                     inv_remove(s, OBJ_RMS);
                     inv_add(s, OBJ_DIAMOND);
@@ -189,8 +188,7 @@ void special_object(struct game_state *s)
             /* Floppy melts */
             if (obj_in_inv(s, OBJ_FLOPPY) || obj_in_room(s, room, OBJ_FLOPPY)) {
                 dun_println(
-"You notice your floppy disk beginning to melt.  As you grab for it, the\n"
-"disk bursts into flames, and disintegrates.");
+"You notice your floppy disk beginning to melt.  As you grab for it, the\ndisk bursts into flames, and disintegrates.");
                 inv_remove(s, OBJ_FLOPPY);
                 room_obj_remove(s, room, OBJ_FLOPPY);
                 s->floppy_in_pc = FALSE;
@@ -265,8 +263,7 @@ void verb_examine(struct game_state *s, int8_t obj, char **toks)
         /* Special: bone in marine area with light on */
         if (obj == OBJ_BONE && room == ROOM_MARINE && s->black) {
             dun_println(
-"In this light you can see some writing on the bone.  It says:\n"
-"For an explosive time, go to Fourth St. and Vermont.");
+"In this light you can see some writing on the bone.  It says:\nFor an explosive time, go to Fourth St. and Vermont.");
             return;
         }
         if (objs[(int)obj].phys_desc)
@@ -501,8 +498,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
             dun_println("You can't put that \r03key box!");
         } else {
             dun_println(
-"As you drop the key, the box begins to shake.  Finally it explodes\n"
-"with a bang.  The key seems to have vanished!");
+"As you drop the key, the box begins to shake.  Finally it explodes\nwith a bang.  The key seems to have vanished!");
             inv_remove(s, OBJ_KEY);
             room_obj_add(s, ROOM_COMPUTER, OBJ_KEY);
             room_obj_remove(s, room, (int8_t)POBJ_BOX);
@@ -524,8 +520,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
 
     } else if (obj_in_inv(s, obj1)) {
         dun_println(
-"I don't know how to combine those objects.  Perhaps you should\n"
-"just try dropping it.");
+"I don't know how to combine those objects.  Perhaps you should\njust try dropping it.");
 
     } else {
         dun_println("You can't put that there.");
@@ -710,9 +705,7 @@ void verb_shake(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum == (int8_t)POBJ_TREE) {
         dun_print(
-"You begin to shake a tree, and notice a coconut begin to fall from the air.\n"
-"As you try to get your hand up to block it, you feel the impact as it lands\n"
-"on your head.");
+"You begin to shake a tree, and notice a coconut begin to fall from the air.\nAs you try to get your hand up to block it, you feel the impact as it lands\non your head.");
         dun_die(s, "a coconut");
         return;
     }
@@ -781,8 +774,7 @@ void verb_break(struct game_state *s, int8_t obj, char **toks)
 
     if (obj_in_inv(s, objnum)) {
         dun_println(
-"You take the object in your hands and swing the axe.  Unfortunately, you miss\n"
-"the object and slice off your hand.  You bleed to death.");
+"You take the object in your hands and swing the axe.  Unfortunately, you miss\nthe object and slice off your hand.  You bleed to death.");
         dun_die(s, "an axe");
         return;
     }
@@ -793,8 +785,7 @@ void verb_break(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum == (int8_t)POBJ_CABLE) {
         dun_println(
-"As you break the ethernet cable, everything starts to blur.  You collapse\n"
-"for a moment, then straighten yourself up.\n");
+"As you break the ethernet cable, everything starts to blur.  You collapse\nfor a moment, then straighten yourself up.\n");
         /* Scatter inventory to gamma room */
         {
             int i;
@@ -845,7 +836,7 @@ static void sauna_heat(struct game_state *s, int level)
     if (level == 3) {
         if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
             dun_println(
-"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  You are left with a beautiful diamond!");
+"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  \r00left with a beautiful diamond!");
             if (obj_in_inv(s, OBJ_RMS)) {
                 inv_remove(s, OBJ_RMS);
                 inv_add(s, OBJ_DIAMOND);
@@ -856,8 +847,7 @@ static void sauna_heat(struct game_state *s, int level)
         }
         if (obj_in_inv(s, OBJ_FLOPPY) || obj_in_room(s, room, OBJ_FLOPPY)) {
             dun_println(
-"You notice your floppy disk beginning to melt.  As you grab for it, the\n"
-"disk bursts into flames, and disintegrates.");
+"You notice your floppy disk beginning to melt.  As you grab for it, the\ndisk bursts into flames, and disintegrates.");
             inv_remove(s, OBJ_FLOPPY);
             room_obj_remove(s, room, OBJ_FLOPPY);
             s->floppy_in_pc = FALSE;
@@ -934,8 +924,7 @@ void verb_press(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum == (int8_t)POBJ_BUTTON) {
         dun_println(
-"As you press the button, you notice a passageway open up, but\n"
-"as you release it, the passageway closes.");
+"As you press the button, you notice a passageway open up, but\nas you release it, the passageway closes.");
     } else {
         if (s->black) {
             dun_println("The button is now \r03off position.");
