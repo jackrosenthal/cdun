@@ -7,34 +7,56 @@
 
 #include "dun_types.h"
 
-/* Room descriptions and short names */
-extern const char *room_full[NUM_ROOMS];
-extern const char *room_name[NUM_ROOMS];
+/* ============================================================
+ * Room definition
+ * ============================================================ */
+struct room_def {
+    const char *name;                         /* short display name              */
+    const char *full_desc;                    /* long description                */
+    int8_t      exits[NUM_DIRS];              /* [dir] -> dest, ROOM_NONE, ROOM_SPECIAL */
+    int8_t      silent[4];                    /* permanent pobjs; OBJ_EMPTY-terminated  */
+    int8_t      init_objs[MAX_OBJS_PER_ROOM]; /* initial mutable objects; OBJ_EMPTY-term */
+    int8_t      diggable;                     /* buried obj id, or OBJ_EMPTY    */
+    uint8_t     always_lit;                   /* 1 = no lamp needed              */
+};
 
-/* Short hyphenated names used by unix ls/cd (e.g. "dead-end") */
-extern const char *room_short[NUM_ROOMS];
+extern const struct room_def rooms[NUM_ROOMS];
 
-/* Dungeon map: [room][dir] -> dest room, ROOM_NONE, or ROOM_SPECIAL */
-extern const int8_t dungeon_map[NUM_ROOMS][NUM_DIRS];
+/* Derives the short hyphenated unix name for a room into buf.
+ * Rule: lowercase; space and '/' become '-'; all other chars pass through. */
+void room_short_name(int room, char *buf, int buflen);
 
-/* Which rooms are always lit (no lamp needed) */
-extern const uint8_t light_rooms[];  /* terminated by 0xFF */
+/* ============================================================
+ * Regular object definition (indices 0..NUM_OBJS-1)
+ * ============================================================ */
+struct obj_def {
+    const char *stem;      /* short canonical name; "{stem}.o" is the unix filename */
+    const char *inv_msg;   /* "A shovel"  (always explicit)                         */
+    const char *room_msg;  /* NULL -> derive "There is {lowercase inv_msg} here."   */
+    const char *phys_desc; /* NULL -> "I see nothing special about that."            */
+    uint8_t     weight;
+    uint8_t     pts;
+};
 
-/* Regular object data (indices 0..NUM_OBJS-1) */
-extern const char *obj_room_msg[NUM_OBJS];  /* "There is a X here." */
-extern const char *obj_inv_msg[NUM_OBJS];   /* "A X"               */
-extern const char *obj_phys_desc[NUM_OBJS]; /* examine text (may be NULL) */
-extern const uint8_t obj_weight[NUM_OBJS];
-extern const uint8_t obj_pts[NUM_OBJS];
-extern const char *obj_file[NUM_OBJS];      /* unix filename "foo.o" */
+extern const struct obj_def objs[NUM_OBJS];
 
-/* Permanent object data (index by -(pobj_id), i.e. abs value) */
-/* Index 0 unused; index 1 = POBJ_BOULDER, etc. up to 32 */
+/* Writes "{stem}.o" for object obj into buf. */
+void obj_file_name(int obj, char *buf, int buflen);
+
+/* ============================================================
+ * Permanent object definition (index by abs(pobj_id), 1-based)
+ * ============================================================ */
 #define NUM_POBJS 33
-extern const char *pobj_room_msg[NUM_POBJS];   /* room description (may be NULL) */
-extern const char *pobj_exam_desc[NUM_POBJS];  /* examine description (may be NULL) */
+struct pobj_def {
+    const char *room_msg;  /* NULL = no room message                       */
+    const char *exam_desc; /* NULL = "I see nothing special about that."   */
+};
 
-/* Object name -> object number lookup table */
+extern const struct pobj_def pobjs[NUM_POBJS];
+
+/* ============================================================
+ * Object name -> object number lookup table
+ * ============================================================ */
 struct obj_name_entry {
     const char *word;
     int8_t      num;   /* 0-27 regular, negative = permanent, OBJ_SPECIAL */
@@ -46,19 +68,9 @@ extern const int obj_name_table_size;
 extern const char *ignore_words[];
 extern const int ignore_words_size;
 
-/* Room silent objects (constant, never change) */
-/* [room][slot], terminated by 0 (since all valid pobjs are negative) */
-/* We store as int8_t: negative = pobj id, 0 = end of list */
-extern const int8_t room_silent[NUM_ROOMS][4];
-
-/* Initial room objects (copied to mutable g_room_obj at startup) */
-/* Values: 0-27 regular obj, negative = pobj, OBJ_SPECIAL, OBJ_EMPTY=end */
-extern const int8_t initial_room_obj[NUM_ROOMS][MAX_OBJS_PER_ROOM];
-
-/* Diggable objects: for each room, what obj appears when you dig (-1=none) */
-extern const int8_t diggable[NUM_ROOMS];
-
-/* Endgame trivia questions */
+/* ============================================================
+ * Endgame trivia questions
+ * ============================================================ */
 struct eg_question {
     const char *question;
     const char *answers[3]; /* up to 3 accepted answers, NULL terminated */

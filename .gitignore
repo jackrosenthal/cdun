@@ -3,3 +3,7 @@
 /dunnet
 /dunnet.com
 /dunnet.cc65
+__pycache__
+.codex
+*.exe
+*.com

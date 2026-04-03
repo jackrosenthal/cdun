@@ -10,6 +10,7 @@
 
 #include "dun_types.h"
 #include "dun_str.h"
+#include "dun_port.h"
 #include "dun_state.h"
 #include "dun_room.h"
 #include "dun_parse.h"
@@ -21,6 +22,7 @@ int main(void)
     char **toks;
     int8_t last_room;
 
+    dun_port_init();
     dun_state_init(&gs);
 
     dun_print("\n");

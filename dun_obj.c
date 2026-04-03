@@ -3,6 +3,7 @@
  */
 
 #include <string.h>
+#include <ctype.h>
 #include "dun_types.h"
 #include "dun_state.h"
 #include "dun_data.h"
@@ -127,7 +128,7 @@ int inv_weight(const struct game_state *s)
     int i, w = 0;
     for (i = 0; i < MAX_INV; i++) {
         if (s->inventory[i] != OBJ_EMPTY && s->inventory[i] >= 0)
-            w += obj_weight[(int)s->inventory[i]];
+            w += objs[(int)s->inventory[i]].weight;
     }
     return w;
 }
@@ -137,7 +138,7 @@ int total_weight(const struct game_state *s)
     int i, w = inv_weight(s);
     for (i = 0; i < MAX_JAR; i++) {
         if (s->jar[i] != OBJ_EMPTY && s->jar[i] >= 0)
-            w += obj_weight[(int)s->jar[i]];
+            w += objs[(int)s->jar[i]].weight;
     }
     return w;
 }
@@ -178,12 +179,8 @@ int jar_remove(struct game_state *s, int8_t obj)
 
 int room_is_lit(const struct game_state *s, int room)
 {
-    int i;
-    /* Check always-lit list */
-    for (i = 0; light_rooms[i] != 0xFF; i++) {
-        if (light_rooms[i] == (uint8_t)room)
-            return TRUE;
-    }
+    if (rooms[room].always_lit)
+        return TRUE;
     if (obj_in_inv(s, OBJ_LAMP) || obj_in_room(s, room, OBJ_LAMP))
         return TRUE;
     return FALSE;
@@ -220,25 +217,26 @@ void room_print_objects(const struct game_state *s, int room)
         if (obj == OBJ_EMPTY)
             break;
         if (obj >= 0 && obj < NUM_OBJS) {
-            dun_println(obj_room_msg[(int)obj]);
+            const char *rmsg = objs[(int)obj].room_msg;
+            if (rmsg) {
+                dun_println(rmsg);
+            } else {
+                const char *inv = objs[(int)obj].inv_msg;
+                char lc[2];
+                lc[0] = (char)tolower((unsigned char)inv[0]);
+                lc[1] = '\0';
+                dun_print("There is ");
+                dun_print(lc);
+                dun_print(inv + 1);
+                dun_println(" here.");
+            }
         } else if (obj == OBJ_SPECIAL) {
             ; /* handled by caller */
         } else if (obj < 0) {
             int idx = -(int)obj;
-            if (idx > 0 && idx < NUM_POBJS && pobj_room_msg[idx] != 0)
-                dun_println(pobj_room_msg[idx]);
+            if (idx > 0 && idx < NUM_POBJS && pobjs[idx].room_msg)
+                dun_println(pobjs[idx].room_msg);
         }
-    }
-
-    /* Permanent silent objects */
-    for (i = 0; i < 4; i++) {
-        int8_t pobj = room_silent[room][i];
-        int    idx;
-        if (pobj == 0)
-            break;
-        idx = -(int)pobj;   /* pobj is negative; index = abs value */
-        if (idx > 0 && idx < NUM_POBJS && pobj_room_msg[idx] != 0)
-            dun_println(pobj_room_msg[idx]);
     }
 }
 
@@ -246,9 +244,9 @@ int pobj_in_silent(int room, int8_t pobj)
 {
     int i;
     for (i = 0; i < 4; i++) {
-        if (room_silent[room][i] == 0)
+        if (rooms[room].silent[i] == OBJ_EMPTY)
             break;
-        if (room_silent[room][i] == pobj)
+        if (rooms[room].silent[i] == pobj)
             return TRUE;
     }
     return FALSE;
@@ -288,7 +286,7 @@ void inv_print(const struct game_state *s)
         if (obj == OBJ_EMPTY)
             continue;
         if (obj >= 0 && obj < NUM_OBJS) {
-            dun_println(obj_inv_msg[(int)obj]);
+            dun_println(objs[(int)obj].inv_msg);
             /* If this is the jar, list jar contents */
             if (obj == OBJ_JAR) {
                 int has_items = FALSE;
@@ -301,7 +299,7 @@ void inv_print(const struct game_state *s)
                         int8_t jobj = s->jar[j];
                         if (jobj != OBJ_EMPTY && jobj >= 0 && jobj < NUM_OBJS) {
                             dun_print("     ");
-                            dun_println(obj_inv_msg[(int)jobj]);
+                            dun_println(objs[(int)jobj].inv_msg);
                         }
                     }
                 }

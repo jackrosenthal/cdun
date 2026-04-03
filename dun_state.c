@@ -3,10 +3,11 @@
  */
 
 #include <string.h>
-#include <stdlib.h>
 #include "dun_types.h"
+#include "dun_rng.h"
 #include "dun_state.h"
 #include "dun_data.h"
+#include "dun_obj.h"
 
 void dun_state_init(struct game_state *s)
 {
@@ -14,14 +15,22 @@ void dun_state_init(struct game_state *s)
 
     memset(s, 0, sizeof(*s));
 
-    /* Copy mutable room objects from ROM table */
-    for (i = 0; i < NUM_ROOMS; i++)
+    /* Copy mutable room objects from ROM table, stopping at OBJ_EMPTY.
+     * This avoids treating zero-filled trailing storage as OBJ_SHOVEL
+     * when MAX_OBJS_PER_ROOM is increased. */
+    for (i = 0; i < NUM_ROOMS; i++) {
         for (j = 0; j < MAX_OBJS_PER_ROOM; j++)
-            s->room_obj[i][j] = initial_room_obj[i][j];
+            s->room_obj[i][j] = OBJ_EMPTY;
+        for (j = 0; j < MAX_OBJS_PER_ROOM; j++) {
+            if (rooms[i].init_objs[j] == OBJ_EMPTY)
+                break;
+            s->room_obj[i][j] = rooms[i].init_objs[j];
+        }
+    }
 
     /* Copy diggable table */
     for (i = 0; i < NUM_ROOMS; i++)
-        s->diggable[i] = diggable[i];
+        s->diggable[i] = rooms[i].diggable;
 
     /* Empty inventory and jar */
     for (i = 0; i < MAX_INV; i++)
@@ -46,6 +55,7 @@ void dun_state_init(struct game_state *s)
     s->wizard     = FALSE;
     s->unix_verb_sent = 0;
     s->ftp_type   = FTPTYPE_ASCII;
+    s->anon_ftp_pw[0] = '\0';
     /* Initial path matches cdroom=-10 */
     {
         const char *p = "/usr/toukmond";
@@ -63,13 +73,14 @@ void dun_state_init(struct game_state *s)
     s->visit_count = 0;
     s->visit_order[s->visit_count++] = ROOM_HIDDEN;
 
-    /* Egg placed in a random room 60-77 */
-    s->egg_room = (uint8_t)(60 + rand() % 18);
-
     /* Random 3-digit combination (100-998) */
-    combo = 100 + rand() % 899;
+    combo = 100 + dun_rand_n(899);
     s->combination[0] = (char)('0' + combo / 100);
     s->combination[1] = (char)('0' + (combo / 10) % 10);
     s->combination[2] = (char)('0' + combo % 10);
     s->combination[3] = '\0';
+
+    /* Egg placed in a random room 60-77 */
+    s->egg_room = (uint8_t)(60 + dun_rand_n(18));
+    room_obj_add(s, (int)s->egg_room, OBJ_EGG);
 }

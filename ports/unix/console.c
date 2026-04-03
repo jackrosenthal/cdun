@@ -1,27 +1,11 @@
 /*
- * dun_str_stdlib.c - Console I/O via stdio (hosted platforms)
+ * ports/unix/console.c - Console I/O via stdio
  */
 
 #include <stdio.h>
 #include <string.h>
 #include "dun_types.h"
 #include "dun_str.h"
-
-void dun_print(const char *s)
-{
-    fputs(s, stdout);
-}
-
-void dun_println(const char *s)
-{
-    fputs(s, stdout);
-    putchar('\n');
-}
-
-void dun_newline(void)
-{
-    putchar('\n');
-}
 
 void dun_print_char(char c)
 {

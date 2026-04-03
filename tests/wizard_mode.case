@@ -1,0 +1,31 @@
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+w
+put cpu in vax
+type
+toukmond
+robert
+foo=bar
+wrong
+foo=bar
+moby
+foo=bar
+dun-current-room=1
+dun-inventory='(1 14)
+exit
+look
+inventory
+quit

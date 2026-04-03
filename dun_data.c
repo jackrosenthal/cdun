@@ -3,1301 +3,1916 @@
  * Ported from GNU Emacs dunnet.el by Ron Schnell
  */
 
+#include <ctype.h>
 #include <stddef.h>
 #include "dun_data.h"
 
-/* ============================================================
- * ROOM DESCRIPTIONS (long form)
- * ============================================================ */
+/* Shorthands used in rooms[] initializer */
+#define N  ROOM_NONE
+#define S  ROOM_SPECIAL
+#define E  OBJ_EMPTY
+#define SP (int8_t)OBJ_SPECIAL
 
-const char *room_full[NUM_ROOMS] = {
-/* 0  Treasure room */
-"You are in the treasure room.  A door leads out to the north.",
-/* 1  Dead end */
-"You are at a dead end of a dirt road.  The road goes to the east.\n"
-"In the distance you can see that it will eventually fork off.  The\n"
-"trees here are very tall royal palms, and they are spaced equidistant\n"
-"from each other.",
-/* 2  E/W Dirt road */
-"You are on the continuation of a dirt road.  There are more trees on\n"
-"both sides of you.  The road continues to the east and west.",
-/* 3  Fork */
-"You are at a fork of two passages, one to the northeast, and one to the\n"
-"southeast.  The ground here seems very soft. You can also go back west.",
-/* 4  NE/SW road */
-"You are on a northeast/southwest road.",
-/* 5  Building front */
-"You are at the end of the road.  There is a building in front of you\n"
-"to the northeast, and the road leads back to the southwest.",
-/* 6  SE/NW road */
-"You are on a southeast/northwest road.",
-/* 7  Bear hangout */
-"You are standing at the end of a road.  A passage leads back to the\n"
-"northwest.",
-/* 8  Old Building hallway */
-"You are in the hallway of an old building.  There are rooms to the east\n"
-"and west, and doors leading out to the north and south.",
-/* 9  Mailroom */
-"You are in a mailroom.  There are many bins where the mail is usually\n"
-"kept.  The exit is to the west.",
-/* 10  Computer room */
-"You are in a computer room.  It seems like most of the equipment has\n"
-"been removed.  There is a VAX 11/780 in front of you, however, with\n"
-"one of the cabinets wide open.  A sign on the front of the machine\n"
-"says: This VAX is named 'pokey'.  To type on the console, use the\n"
-"'type' command.  The exit is to the east.",
-/* 11  Meadow */
-"You are in a meadow in the back of an old building.  A small path leads\n"
-"to the west, and a door leads to the south.",
-/* 12  Receiving room */
-"You are in a round, stone room with a door to the east.  There\n"
-"is a sign on the wall that reads: 'receiving room'.",
-/* 13  Northbound Hallway */
-"You are at the south end of a hallway that leads to the north.  There\n"
-"are rooms to the east and west.",
-/* 14  Sauna */
-"You are in a sauna.  There is nothing in the room except for a dial\n"
-"on the wall.  A door leads out to west.",
-/* 15  End of N/S Hallway */
-"You are at the end of a north/south hallway.  You can go back to the south,\n"
-"or off to a room to the east.",
-/* 16  Weight room */
-"You are in an old weight room.  All of the equipment is either destroyed\n"
-"or completely broken.  There is a door out to the west, and there is a ladder\n"
-"leading down a hole in the floor.",
-/* 17  Maze button room */
-"You are in a maze of twisty little passages, all alike.\n"
-"There is a button on the ground here.",
-/* 18  Maze */
-"You are in a maze of little twisty passages, all alike.",
-/* 19  Maze (thirsty) */
-"You are in a maze of thirsty little passages, all alike.",
-/* 20  Maze (twenty) */
-"You are in a maze of twenty little passages, all alike.",
-/* 21  Maze (daze) */
-"You are in a daze of twisty little passages, all alike.",
-/* 22  Maze (cabbages) */
-"You are in a maze of twisty little cabbages, all alike.",
-/* 23  Reception area */
-"You are in a reception area for a health and fitness center.  The place\n"
-"appears to have been recently ransacked, and nothing is left.  There is\n"
-"a door out to the south, and a crawlspace to the southeast.",
-/* 24  Health Club front */
-"You are outside a large building to the north which used to be a health\n"
-"and fitness center.  A road leads to the south.",
-/* 25  Lakefront North */
-"You are at the north side of a lake.  On the other side you can see\n"
-"a road which leads to a cave.  The water appears very deep.",
-/* 26  Lakefront South */
-"You are at the south side of a lake.  A road goes to the south.",
-/* 27  Hidden area */
-"You are in a well-hidden area off to the side of a road.  Back to the\n"
-"northeast through the brush you can see the bear hangout.",
-/* 28  Cave Entrance */
-"The entrance to a cave is to the south.  To the north, a road leads\n"
-"towards a deep lake.  On the ground nearby there is a chute, with a sign\n"
-"that says 'put treasures here for points'.",
-/* 29  Misty Room */
-"You are in a misty, humid room carved into a mountain.\n"
-"To the north is the remains of a rockslide.  To the east, a small\n"
-"passage leads away into the darkness.",
-/* 30  Cave E/W passage */
-"You are in an east/west passageway.  The walls here are made of\n"
-"multicolored rock and are quite beautiful.",
-/* 31  N/S/W Junction */
-"You are at the junction of two passages. One goes north/south, and\n"
-"the other goes west.",
-/* 32  North end of cave passage */
-"You are at the north end of a north/south passageway.  There are stairs\n"
-"leading down from here.  There is also a door leading west.",
-/* 33  South end of cave passage */
-"You are at the south end of a north/south passageway.  There is a hole\n"
-"in the floor here, into which you could probably fit.",
-/* 34  Bedroom */
-"You are in what appears to be a worker's bedroom.  There is a queen-\n"
-"sized bed in the middle of the room, and a painting hanging on the\n"
-"wall.  A door leads to another room to the south, and stairways\n"
-"lead up and down.",
-/* 35  Bathroom */
-"You are in a bathroom built for workers in the cave.  There is a\n"
-"urinal hanging on the wall, and some exposed pipes on the opposite\n"
-"wall where a sink used to be.  To the north is a bedroom.",
-/* 36  Urinal (internal marker room) */
-"This is a marker for the urinal.  User will not see this, but it\n"
-"is a room that can contain objects.",
-/* 37  NE end of NE/SW cave passage */
-"You are at the northeast end of a northeast/southwest passageway.\n"
-"Stairs lead up out of sight.",
-/* 38  NE/SW-E/W junction */
-"You are at the junction of northeast/southwest and east/west passages.",
-/* 39  SW end of NE/SW cave passage */
-"You are at the southwest end of a northeast/southwest passageway.",
-/* 40  East end of E/W cave passage */
-"You are at the east end of an E/W passage.  There are stairs leading up\n"
-"to a room above.",
-/* 41  West end of E/W cave passage */
-"You are at the west end of an E/W passage.  There is a hole on the ground\n"
-"which leads down out of sight.",
-/* 42  Horseshoe boulder room */
-"You are in a room which is bare, except for a horseshoe shaped boulder\n"
-"in the center.  Stairs lead down from here.",
-/* 43  Empty room */
-"You are in a room which is completely empty.  Doors lead out to the north\n"
-"and east.",
-/* 44  Blue room */
-"You are in an empty room.  Interestingly enough, the stones in this\n"
-"room are painted blue.  Doors lead out to the east and south.",
-/* 45  Yellow room */
-"You are in an empty room.  Interestingly enough, the stones in this\n"
-"room are painted yellow.  Doors lead out to the south and west.",
-/* 46  Red room */
-"You are in an empty room.  Interestingly enough, the stones in this room\n"
-"are painted red.  Doors lead out to the west and north.",
-/* 47  Long n/s hallway */
-"You are in the middle of a long north/south hallway.",
-/* 48  3/4 north */
-"You are 3/4 of the way towards the north end of a long north/south hallway.",
-/* 49  North end of long hallway */
-"You are at the north end of a long north/south hallway.  There are stairs\n"
-"leading upwards.",
-/* 50  3/4 south */
-"You are 3/4 of the way towards the south end of a long north/south hallway.",
-/* 51  South end of long hallway */
-"You are at the south end of a long north/south hallway.  There is a hole\n"
-"to the south.",
-/* 52  Stair landing */
-"You are at a landing in a stairwell which continues up and down.",
-/* 53  Up/down staircase */
-"You are at the continuation of an up/down staircase.",
-/* 54  Top of staircase */
-"You are at the top of a staircase leading down.  A crawlway leads off\n"
-"to the northeast.",
-/* 55  NE crawlway */
-"You are in a crawlway that leads northeast or southwest.",
-/* 56  Small crawlspace */
-"You are in a small crawlspace.  There is a hole in the ground here, and\n"
-"a small passage back to the southwest.",
-/* 57  Gamma computing center */
-"You are in the Gamma Computing Center.  An IBM 3090/600s is whirring\n"
-"away in here.  There is an ethernet cable coming out of one of the units,\n"
-"and going through the ceiling.  There is no console here on which you\n"
-"could type.",
-/* 58  Post office */
-"You are near the remains of a post office.  There is a mail drop on the\n"
-"face of the building, but you cannot see where it leads.  A path leads\n"
-"back to the east, and a road leads to the north.",
-/* 59  Main-Maple intersection */
-"You are at the intersection of Main Street and Maple Ave.  Main street\n"
-"runs north and south, and Maple Ave runs east off into the distance.\n"
-"If you look north and east you can see many intersections, but all of\n"
-"the buildings that used to stand here are gone.  Nothing remains except\n"
-"street signs.\n"
-"There is a road to the northwest leading to a gate that guards a building.",
-/* 60  Main-Oaktree intersection */
-"You are at the intersection of Main Street and the west end of Oaktree Ave.",
-/* 61  Main-Vermont intersection */
-"You are at the intersection of Main Street and the west end of Vermont Ave.",
-/* 62  Main-Sycamore intersection */
-"You are at the north end of Main Street at the west end of Sycamore Ave.",
-/* 63  First-Maple intersection */
-"You are at the south end of First Street at Maple Ave.",
-/* 64  First-Oaktree intersection */
-"You are at the intersection of First Street and Oaktree Ave.",
-/* 65  First-Vermont intersection */
-"You are at the intersection of First Street and Vermont Ave.",
-/* 66  First-Sycamore intersection */
-"You are at the north end of First Street at Sycamore Ave.",
-/* 67  Second-Maple intersection */
-"You are at the south end of Second Street at Maple Ave.",
-/* 68  Second-Oaktree intersection */
-"You are at the intersection of Second Street and Oaktree Ave.",
-/* 69  Second-Vermont intersection */
-"You are at the intersection of Second Street and Vermont Ave.",
-/* 70  Second-Sycamore intersection */
-"You are at the north end of Second Street at Sycamore Ave.",
-/* 71  Third-Maple intersection */
-"You are at the south end of Third Street at Maple Ave.",
-/* 72  Third-Oaktree intersection */
-"You are at the intersection of Third Street and Oaktree Ave.",
-/* 73  Third-Vermont intersection */
-"You are at the intersection of Third Street and Vermont Ave.",
-/* 74  Third-Sycamore intersection */
-"You are at the north end of Third Street at Sycamore Ave.",
-/* 75  Fourth-Maple intersection */
-"You are at the south end of Fourth Street at Maple Ave.",
-/* 76  Fourth-Oaktree intersection */
-"You are at the intersection of Fourth Street and Oaktree Ave.",
-/* 77  Fourth-Vermont intersection */
-"You are at the intersection of Fourth Street and Vermont Ave.",
-/* 78  Fourth-Sycamore intersection */
-"You are at the north end of Fourth Street at Sycamore Ave.",
-/* 79  Fifth-Maple intersection */
-"You are at the south end of Fifth Street at the east end of Maple Ave.",
-/* 80  Fifth-Oaktree intersection */
-"You are at the intersection of Fifth Street and the east end of Oaktree Ave.\n"
-"There is a cliff off to the east.",
-/* 81  Fifth-Vermont intersection */
-"You are at the intersection of Fifth Street and the east end of Vermont Ave.",
-/* 82  Fifth-Sycamore intersection */
-"You are at the north end of Fifth Street and the east end of Sycamore Ave.",
-/* 83  Museum entrance */
-"You are in front of the Museum of Natural History.  A door leads into\n"
-"the building to the north, and a road leads to the southeast.",
-/* 84  Museum lobby */
-"You are in the main lobby for the Museum of Natural History.  In the center\n"
-"of the room is the huge skeleton of a dinosaur.  Doors lead out to the\n"
-"south and east.",
-/* 85  Geological display */
-"You are in the geological display.  All of the objects that used to\n"
-"be on display are missing.  There are rooms to the east, west, and\n"
-"north.",
-/* 86  Marine life area */
-"You are in the marine life area.  The room is filled with fish tanks,\n"
-"which are filled with dead fish that have apparently died due to\n"
-"starvation.  Doors lead out to the south and east.",
-/* 87  Maintenance room */
-"You are in some sort of maintenance room for the museum.  There is a\n"
-"switch on the wall labeled 'BL'.  There are doors to the west and north.",
-/* 88  Classroom */
-"You are in a classroom where school children were taught about natural\n"
-"history.  On the blackboard is written, 'No children allowed downstairs.'\n"
-"There is a door to the east with an 'exit' sign on it.  There is another\n"
-"door to the west.",
-/* 89  Vermont station */
-"You are at the Vermont St. subway station.  A train is sitting here waiting.",
-/* 90  Museum station */
-"You are at the Museum subway stop.  A passage leads off to the north.",
-/* 91  N/S tunnel */
-"You are in a north/south tunnel.",
-/* 92  North end of N/S tunnel */
-"You are at the north end of a north/south tunnel.  Stairs lead up and\n"
-"down from here.  There is a garbage disposal here.",
-/* 93  Top of subway stairs */
-"You are at the top of some stairs near the subway station.  There is\n"
-"a door to the west.",
-/* 94  Bottom of subway stairs */
-"You are at the bottom of some stairs near the subway station.  There is\n"
-"a room to the northeast.",
-/* 95  Endgame computer room */
-"You are in another computer room.  There is a computer in here larger\n"
-"than you have ever seen.  It has no manufacturers name on it, but it\n"
-"does have a sign that says: This machine's name is 'endgame'.  The\n"
-"exit is to the southwest.  There is no console here on which you could\n"
-"type.",
-/* 96  Endgame N/S hallway */
-"You are in a north/south hallway.",
-/* 97  Question room 1 */
-"You have reached a question room.  You must answer a question correctly in\n"
-"order to get by.  Use the 'answer' command to answer the question.",
-/* 98  Endgame N/S hallway */
-"You are in a north/south hallway.",
-/* 99  Question room 2 */
-"You are in a second question room.",
-/* 100  Endgame N/S hallway */
-"You are in a north/south hallway.",
-/* 101  Question room 3 */
-"You are in a third question room.",
-/* 102  Endgame treasure room */
-"You are in the endgame treasure room.  A door leads out to the north, and\n"
-"a hallway leads to the south.",
-/* 103  Winner's room */
-"You are in the winner's room.  A door leads back to the south.",
-/* 104  PC area */
-"You have reached a dead end.  There is a PC on the floor here.  Above\n"
-"it is a sign that reads:\n"
-"          Type the 'reset' command to type on the PC.\n"
-"A hole leads north."
+/*
+ * rooms[] - one entry per room.
+ *
+ * Field order: name, full_desc,
+ *   exits[12] (N S E W NE SE NW SW UP DN IN OT),
+ *   silent[4] (OBJ_EMPTY-terminated),
+ *   init_objs[8] (OBJ_EMPTY-terminated),
+ *   diggable, always_lit
+ */
+const struct room_def rooms[NUM_ROOMS] = {
+
+/* 0: Treasure room */
+{
+	"Treasure room",
+	"\r18the treasure room.  A door leads out\r04north.",
+	{ 96, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 1: Dead end */
+{
+	"Dead end",
+	"\r00at a dead \r07a dirt road.  The road goes\r04east.\nIn the distance you can see that it will eventually fork off.  The\ntrees here are very tall royal palms, and they are spaced equidistant\nfrom each other.",
+	{ N, N, 2, N, N, N, N, N, N, N, N, N },
+	{ POBJ_TREE, POBJ_COCONUT, E, E },
+	{ OBJ_SHOVEL, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 2: E/W Dirt road */
+{
+	"E/W Dirt road",
+	"\r00on the continuation of a dirt road.  \r06more trees on\nboth sides of you.  The road continues\r04east and west.",
+	{ N, N, 3, 1, N, N, N, N, N, N, N, N },
+	{ POBJ_TREE, POBJ_COCONUT, E, E },
+	{ POBJ_BOULDER, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 3: Fork */
+{
+	"Fork",
+	"\r00at a fork of two passages, one\r04northeast, and one to the\nsoutheast.  The ground here seems very soft. You can also go back west.",
+	{ N, N, N, 2, 4, 6, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	OBJ_CPU,
+	1
+},
+
+/* 4: NE/SW road */
+{
+	"NE/SW road",
+	"\r00on a northeast/southwest road.",
+	{ N, N, N, N, 5, N, N, 3, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 5: Building front */
+{
+	"Building front",
+	"\r17\r07the road\r05a building in front of you\nto the northeast, and the road leads back\r04southwest.",
+	{ N, N, N, N, S, N, N, 4, N, N, S, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 6: SE/NW road */
+{
+	"SE/NW road",
+	"\r00on a southeast/northwest road.",
+	{ N, N, N, N, N, 7, 3, N, N, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_FOOD, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 7: Bear hangout */
+{
+	"Bear hangout",
+	"\r00standing \r02\r07a road.  A passage leads back to the\nnorthwest.",
+	{ N, N, N, N, N, S, 6, 27, N, N, N, N },
+	{ E, E, E, E },
+	{ POBJ_BEAR, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 8: Old Building hallway */
+{
+	"Old Building hallway",
+	"\r18the hallway of an old building.  \r06rooms\r04east\nand west, and doors leading out\r04north and south.",
+	{ S, 5, 9, 10, N, N, N, 5, N, N, N, 5 },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 9: Mailroom */
+{
+	"Mailroom",
+	"\r18a mailroom.  \r06many bins where the mail is usually\nkept.  The exit is\r04west.",
+	{ N, N, N, 8, N, N, N, N, N, N, N, N },
+	{ POBJ_BIN, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 10: Computer room */
+{
+	"Computer room",
+	"\r18a computer room.  It seems like most of the equipment has\nbeen removed\r05a VAX 11/780 in front of you, however, with\none of the cabinets wide open.  A sign on the front of the machine\nsays: This VAX is named 'pokey'.  To type on the console, use the\n'type' command.  The exit is\r04east.",
+	{ N, N, 8, N, N, N, N, N, N, N, N, N },
+	{ POBJ_COMPUTER, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 11: Meadow */
+{
+	"Meadow",
+	"\r18a meadow \r03back of an old building.  A small path leads\nto the west, and a door leads\r04south.",
+	{ N, 8, N, 58, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_LAMP, OBJ_LICENSE, OBJ_SILVER, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 12: Receiving room */
+{
+	"Receiving room",
+	"\r18a round, stone room with a door\r04east.  There\nis a sign on the wall that reads: 'receiving room'.",
+	{ N, N, 13, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 13: Northbound Hallway */
+{
+	"Northbound Hallway",
+	"\r23a hallway that leads\r04north.  There\nare rooms\r04east and west.",
+	{ 15, N, 14, 12, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 14: Sauna */
+{
+	"Sauna",
+	"\r18a sauna\r05nothing \r03room except for a dial\non the wall.  A door leads out to west.",
+	{ N, N, N, 13, N, N, N, N, N, N, N, N },
+	{ POBJ_DIAL, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 15: End of N/S Hallway */
+{
+	"End of N/S Hallway",
+	"\r17\r07a \r27  You can go back\r04south,\nor off to a room\r04east.",
+	{ N, 13, 16, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 16: Weight room */
+{
+	"Weight room",
+	"\r18an old weight room.  All of the equipment is either destroyed\nor completely broken\r05a door out\r04west, and there is a ladder\nleading down a hole \r03floor.",
+	{ N, N, N, 15, N, N, N, N, N, 17, 16, N },
+	{ POBJ_LADDER, E, E, E },
+	{ OBJ_WEIGHT, OBJ_LIFE, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 17: Maze button room */
+{
+	"Maze button room",
+	"\r18a maze of twisty little passages, all alike.\n\r19button on the ground here.",
+	{ N, N, 17, 17, 17, 17, S, 17, S, 17, N, N },
+	{ POBJ_BUTTON, POBJ_LADDER, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 18: Maze */
+{
+	"Maze",
+	"\r18a maze of little twisty passages, all alike.",
+	{ 18, 18, 18, 18, 18, N, 18, 18, 19, 18, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 19: Maze (thirsty) */
+{
+	"Maze",
+	"\r18a maze of thirsty little passages, all alike.",
+	{ N, 18, 18, 19, 19, 20, 19, 19, N, 18, N, N },
+	{ E, E, E, E },
+	{ OBJ_RMS, OBJ_FLOPPY, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 20: Maze (twenty) */
+{
+	"Maze",
+	"\r18a maze of twenty little passages, all alike.",
+	{ N, N, N, 18, N, N, N, N, N, 21, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 21: Maze (daze) */
+{
+	"Maze",
+	"\r18a daze of twisty little passages, all alike.",
+	{ N, N, N, N, N, 20, 22, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 22: Maze (cabbages) */
+{
+	"Maze",
+	"\r18a maze of twisty little cabbages, all alike.",
+	{ 18, 18, 18, 18, 16, 18, 23, 18, 18, 18, 18, 18 },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 23: Reception area */
+{
+	"Reception area",
+	"\r18a reception area for a health and fitness center.  The place\nappears to have been recently ransacked, and nothing is left.  There is\na door out\r04south, and a crawlspace\r04southeast.",
+	{ N, S, N, N, N, 19, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 24: Health Club front */
+{
+	"Health Club front",
+	"\r00outside a large building\r04north which used to be a health\nand fitness center.  A road leads\r04south.",
+	{ 23, 25, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 25: Lakefront North */
+{
+	"Lakefront North",
+	"\r17north side of a lake.  On the other side you can see\na road which leads to a cave.  The water appears very deep.",
+	{ 24, S, N, N, N, N, N, N, N, N, S, N },
+	{ POBJ_LAKE, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 26: Lakefront South */
+{
+	"Lakefront South",
+	"\r17south side of a lake.  A road goes\r04south.",
+	{ S, 28, N, N, N, N, N, N, N, N, S, N },
+	{ POBJ_LAKE, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 27: Hidden area */
+{
+	"Hidden area",
+	"\r18a well-hidden area off\r04side of a road.  Back to the\nnortheast through the brush you can see the bear hangout.",
+	{ N, N, N, N, 7, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_EMERALD, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 28: Cave Entrance */
+{
+	"Cave Entrance",
+	"The entrance to a cave is\r04south.  To the north, a road leads\ntowards a deep lake.  On the ground nearby there is a chute, with a sign\nthat says 'put treasures here for points'.",
+	{ 26, S, N, N, N, N, N, N, N, N, S, N },
+	{ POBJ_CHUTE, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 29: Misty Room */
+{
+	"Misty Room",
+	"\r18a misty, humid room carved into a mountain.\nTo the north is the remains of a rockslide.  To the east, a small\npassage leads away into the darkness.",
+	{ N, N, 30, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_GOLD, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 30: Cave E/W passage */
+{
+	"Cave E/W passage",
+	"\r18an east/west passageway.  The walls here are made of\nmulticolored rock and are quite beautiful.",
+	{ N, N, 31, 29, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 31: N/S/W Junction */
+{
+	"N/S/W Junction",
+	"\r17junction of two passages. One goes north/south, and\nthe other goes west.",
+	{ 32, 33, N, 30, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 32: North end of cave passage */
+{
+	"North end of cave passage",
+	"\r22a north/south passageway.  \r06stairs\nleading down from here\r05also a door leading west.",
+	{ N, 31, N, S, N, N, N, N, N, 34, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 33: South end of cave passage */
+{
+	"South end of cave passage",
+	"\r23a north/south passageway\r05a hole\n\r03floor here, into which you could probably fit.",
+	{ 31, N, N, N, N, N, N, N, N, 35, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 34: Bedroom */
+{
+	"Bedroom",
+	"\r18what appears to be a worker's bedroom\r05a queen-\nsized bed \r03middle of the room, and a painting hanging on the\nwall.  A door leads to another room\r04south, and stairways\nlead up and down.",
+	{ N, 35, N, N, N, N, N, N, 32, 37, N, N },
+	{ POBJ_PAINTING, POBJ_BED, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 35: Bathroom */
+{
+	"Bathroom",
+	"\r18a bathroom built for workers \r03cave\r05a\nurinal hanging on the wall, and some exposed pipes on the opposite\nwall where a sink used to be.  To the north is a bedroom.",
+	{ 34, N, N, N, N, N, N, N, N, N, N, N },
+	{ POBJ_URINAL, POBJ_PIPES, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 36: Urinal (internal marker room, player never sees this) */
+{
+	"Urinal",
+	"This is a marker for the urinal.  User will not see this, but it\nis a room that can contain objects."
+	"is a room that can contain objects.",
+	{ N, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 37: NE end of NE/SW cave passage */
+{
+	"NE end of NE/SW cave passage",
+	"\r17northeast \r07a northeast/southwest passageway.\nStairs lead up out of sight.",
+	{ N, N, N, N, N, N, N, 38, 34, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 38: NE/SW-E/W junction */
+{
+	"NE/SW-E/W junction",
+	"\r17junction of northeast/southwest and east/west passages.",
+	{ N, N, 40, 41, 37, N, N, 39, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 39: SW end of NE/SW cave passage */
+{
+	"SW end of NE/SW cave passage",
+	"\r17southwest \r07a northeast/southwest passageway.",
+	{ N, N, N, N, 38, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 40: East end of E/W cave passage */
+{
+	"East end of E/W cave passage",
+	"\r17east \r07an E/W passage.  \r06stairs leading up\nto a room above.",
+	{ N, N, N, 38, N, N, N, N, 42, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 41: West end of E/W cave passage */
+{
+	"West end of E/W cave passage",
+	"\r17west \r07an E/W passage\r05a hole on the ground\nwhich leads down out of sight.",
+	{ N, N, 38, N, N, N, N, N, N, 43, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 42: Horseshoe boulder room */
+{
+	"Horseshoe boulder room",
+	"\r18a room which is bare, except for a horseshoe shaped boulder\n\r03center.  Stairs lead down from here.",
+	{ N, N, N, N, N, N, N, N, N, 40, N, N },
+	{ POBJ_BOULDER, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	OBJ_PLATINUM,
+	0
+},
+
+/* 43: Empty room */
+{
+	"Empty room",
+	"\r18a room which is completely empty.  \r20north\nand east.",
+	{ 44, N, 46, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 44: Blue room */
+{
+	"Blue room",
+	"\r18an empty room.  Interestingly enough, the stones in this\nroom are painted blue.  \r20east and south.",
+	{ N, 43, 45, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 45: Yellow room */
+{
+	"Yellow room",
+	"\r18an empty room.  Interestingly enough, the stones in this\nroom are painted yellow.  \r20south and west.",
+	{ N, 46, N, 44, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 46: Red room */
+{
+	"Red room",
+	"\r18an empty room.  Interestingly enough, the stones in this room\nare painted red.  \r20west and north.",
+	{ 45, N, N, 43, N, N, N, N, N, S, N, N },
+	{ E, E, E, E },
+	{ OBJ_TOWEL, SP, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 47: Long n/s hallway */
+{
+	"Long n/s hallway",
+	"\r18the middle of a long \r27",
+	{ 48, 50, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 48: 3/4 north */
+{
+	"3/4 north",
+	"\r003/4 of the way towards the \r08a long \r27",
+	{ 49, 47, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 49: North end of long hallway */
+{
+	"North end of long hallway",
+	"\r22a long \r27  \r06stairs\nleading upwards.",
+	{ N, 48, N, N, N, N, N, N, 52, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 50: 3/4 south */
+{
+	"3/4 south",
+	"\r003/4 of the way towards the \r09a long \r27",
+	{ 47, 51, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 51: South end of long hallway */
+{
+	"South end of long hallway",
+	"\r23a long \r27  \r19hole\nto the south.",
+	{ 50, 104, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 52: Stair landing */
+{
+	"Stair landing",
+	"\r00at a landing in a stairwell which continues up and down.",
+	{ N, N, N, N, N, N, N, N, 53, 49, N, N },
+	{ E, E, E, E },
+	{ POBJ_BOX, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 53: Up/down staircase */
+{
+	"Up/down staircase",
+	"\r17continuation of an up/down staircase.",
+	{ N, N, N, N, N, N, N, N, 54, 52, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 54: Top of staircase. */
+{
+	"Top of staircase.",
+	"\r17top of a staircase leading down.  A crawlway leads off\nto the northeast.",
+	{ N, N, N, N, 55, N, N, N, N, 53, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 55: NE crawlway */
+{
+	"NE crawlway",
+	"\r18a crawlway that leads northeast or southwest.",
+	{ N, N, N, N, 56, N, N, 54, N, N, N, 54 },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 56: Small crawlspace */
+{
+	"Small crawlspace",
+	"\r18a small crawlspace\r05a hole \r03ground here, and\na small passage back\r04southwest.",
+	{ N, N, N, N, N, N, N, 55, N, 31, N, N },
+	{ E, E, E, E },
+	{ OBJ_AXE, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 57: Gamma computing center */
+{
+	"Gamma computing center",
+	"\r18the Gamma Computing Center.  An IBM 3090/600s is whirring\naway in here\r05an ethernet cable coming out of one of the units,\nand going through the ceiling\r05no console here on which you\ncould type.",
+	{ N, N, 32, N, N, N, N, N, N, N, N, N },
+	{ POBJ_COMPUTER, POBJ_CABLE, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 58: Post office */
+{
+	"Post office",
+	"\r00near the remains of a post office\r05a mail drop on the\nface of the building, but you cannot see where it leads.  A path leads\nback\r04east, and a road leads\r04north.",
+	{ 59, N, 11, N, N, N, N, N, N, N, S, S },
+	{ POBJ_MAIL, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 59: Main-Maple intersection */
+{
+	"Main-Maple intersection",
+	"\r21Main Street and Maple Ave.  Main street\nruns north and south, and Maple Ave runs east off into the distance.\nIf you look north and east you can see many intersections, but all of\nthe buildings that used to stand here are gone.  Nothing remains except\nstreet signs.\n\r19road\r04northwest leading to a gate that guards a building.",
+	{ 60, 58, 63, N, N, N, S, N, N, N, S, S },
+	{ POBJ_GATE, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 60: Main-Oaktree intersection */
+{
+	"Main-Oaktree intersection",
+	"\r21Main Street and the west \r07Oaktree Ave.",
+	{ 61, 59, 64, N, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 61: Main-Vermont intersection */
+{
+	"Main-Vermont intersection",
+	"\r21Main Street and the west \r07Vermont Ave.",
+	{ 62, 60, 65, N, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 62: Main-Sycamore intersection */
+{
+	"Main-Sycamore intersection",
+	"\r22Main Street \r02west \r07Sycamore Ave.",
+	{ N, 61, 66, N, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 63: First-Maple intersection */
+{
+	"First-Maple intersection",
+	"\r23First Street at Maple Ave.",
+	{ 64, N, 67, 59, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 64: First-Oaktree intersection */
+{
+	"First-Oaktree intersection",
+	"\r21First Street and Oaktree Ave.",
+	{ 65, 63, 68, 60, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 65: First-Vermont intersection */
+{
+	"First-Vermont intersection",
+	"\r21First Street and Vermont Ave.",
+	{ 66, 64, 69, 61, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 66: First-Sycamore intersection */
+{
+	"First-Sycamore intersection",
+	"\r22First Street at Sycamore Ave.",
+	{ N, 65, 70, 62, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 67: Second-Maple intersection */
+{
+	"Second-Maple intersection",
+	"\r23Second Street at Maple Ave.",
+	{ 68, N, 71, 63, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 68: Second-Oaktree intersection */
+{
+	"Second-Oaktree intersection",
+	"\r21Second Street and Oaktree Ave.",
+	{ 69, 67, 72, 64, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 69: Second-Vermont intersection */
+{
+	"Second-Vermont intersection",
+	"\r21Second Street and Vermont Ave.",
+	{ 70, 68, 73, 65, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 70: Second-Sycamore intersection */
+{
+	"Second-Sycamore intersection",
+	"\r22Second Street at Sycamore Ave.",
+	{ N, 69, 74, 66, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 71: Third-Maple intersection */
+{
+	"Third-Maple intersection",
+	"\r23Third Street at Maple Ave.",
+	{ 72, N, 75, 67, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 72: Third-Oaktree intersection */
+{
+	"Third-Oaktree intersection",
+	"\r21Third Street and Oaktree Ave.",
+	{ 73, 71, 76, 68, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 73: Third-Vermont intersection */
+{
+	"Third-Vermont intersection",
+	"\r21Third Street and Vermont Ave.",
+	{ 74, 72, 77, 69, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 74: Third-Sycamore intersection */
+{
+	"Third-Sycamore intersection",
+	"\r22Third Street at Sycamore Ave.",
+	{ N, 73, 78, 70, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 75: Fourth-Maple intersection */
+{
+	"Fourth-Maple intersection",
+	"\r23Fourth Street at Maple Ave.",
+	{ 76, N, 79, 71, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 76: Fourth-Oaktree intersection */
+{
+	"Fourth-Oaktree intersection",
+	"\r21Fourth Street and Oaktree Ave.",
+	{ 77, 75, 80, 72, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 77: Fourth-Vermont intersection */
+{
+	"Fourth-Vermont intersection",
+	"\r21Fourth Street and Vermont Ave.",
+	{ 78, 76, 81, 73, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 78: Fourth-Sycamore intersection */
+{
+	"Fourth-Sycamore intersection",
+	"\r22Fourth Street at Sycamore Ave.",
+	{ N, 77, 82, 74, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 79: Fifth-Maple intersection */
+{
+	"Fifth-Maple intersection",
+	"\r23Fifth Street \r02east \r07Maple Ave.",
+	{ 80, N, N, 75, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 80: Fifth-Oaktree intersection */
+{
+	"Fifth-Oaktree intersection",
+	"\r21Fifth Street and the east \r07Oaktree Ave.\n\r19cliff off\r04east.",
+	{ 81, 79, S, 76, N, N, N, N, N, N, S, S },
+	{ POBJ_CLIFF, E, E, E },
+	{ OBJ_COINS, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 81: Fifth-Vermont intersection */
+{
+	"Fifth-Vermont intersection",
+	"\r21Fifth Street and the east \r07Vermont Ave.",
+	{ 82, 80, N, 77, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 82: Fifth-Sycamore intersection */
+{
+	"Fifth-Sycamore intersection",
+	"\r22Fifth Street and the east \r07Sycamore Ave.",
+	{ N, 81, N, 78, N, N, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ POBJ_BUS, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 83: Museum entrance */
+{
+	"Museum entrance",
+	"\r18front of the Museum of Natural History.  A door leads into\nthe building\r04north, and a road leads\r04southeast.",
+	{ 84, N, N, N, N, 59, N, N, N, N, S, S },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	1
+},
+
+/* 84: Museum lobby */
+{
+	"Museum lobby",
+	"\r18the main lobby for the Museum of Natural History.  In the center\nof the room is the huge skeleton of a dinosaur.  Doors lead out to the\nsouth and east.",
+	{ N, 83, 85, N, N, N, N, N, N, N, N, N },
+	{ POBJ_DINOSAUR, E, E, E },
+	{ OBJ_BONE, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 85: Geological display */
+{
+	"Geological display",
+	"\r18the geological display.  All of the objects that used to\nbe on display are missing.  \r06rooms\r04east, west, and\nnorth.",
+	{ 86, N, 87, 84, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 86: Marine life area */
+{
+	"Marine life area",
+	"\r18the marine life area.  The room is filled with fish tanks,\nwhich are filled with dead fish that have apparently died due to\nstarvation.  \r20south and east.",
+	{ N, 85, 88, N, N, N, N, N, N, N, N, N },
+	{ POBJ_FISH, POBJ_TANKS, E, E },
+	{ OBJ_JAR, SP, OBJ_RUBY, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 87: Maintenance room */
+{
+	"Maintenance room",
+	"\r18some sort of maintenance room for the museum\r05a\nswitch on the wall labeled 'BL'.  \r06doors\r04west and north.",
+	{ 88, N, N, 85, N, N, N, N, N, N, N, N },
+	{ POBJ_SWITCH, E, E, E },
+	{ OBJ_NITRIC, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 88: Classroom */
+{
+	"Classroom",
+	"\r18a classroom where school children were taught about natural\nhistory.  On the blackboard is written, 'No children allowed downstairs.'\n\r19door\r04east with an 'exit' sign on it\r05another\ndoor\r04west.",
+	{ N, 87, S, 86, N, N, N, N, N, N, N, N },
+	{ POBJ_BLACKBOARD, E, E, E },
+	{ OBJ_GLYCERINE, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 89: Vermont station */
+{
+	"Vermont station",
+	"\r17Vermont St. subway station.  A train is sitting here waiting.",
+	{ N, N, N, N, N, N, N, N, N, N, S, N },
+	{ POBJ_TRAIN, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 90: Museum station */
+{
+	"Museum station",
+	"\r17Museum subway stop.  A passage leads off\r04north.",
+	{ 91, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 91: N/S tunnel */
+{
+	"N/S tunnel",
+	"\r18a north/south tunnel.",
+	{ 92, 90, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 92: North end of N/S tunnel */
+{
+	"North end of N/S tunnel",
+	"\r22a north/south tunnel.  Stairs lead up and\ndown from here\r05a garbage disposal here.",
+	{ N, 91, N, N, N, N, N, N, 93, 94, N, N },
+	{ POBJ_DISPOSAL, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 93: Top of subway stairs */
+{
+	"Top of subway stairs",
+	"\r17top of some stairs near the subway station.  There is\na door\r04west.",
+	{ N, N, N, 88, N, N, N, N, N, 92, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 94: Bottom of subway stairs */
+{
+	"Bottom of subway stairs",
+	"\r17bottom of some stairs near the subway station.  There is\na room\r04northeast.",
+	{ N, N, N, N, 95, N, N, N, 92, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_AMETHYST, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 95: Endgame computer room */
+{
+	"Endgame computer room",
+	"\r18another computer room\r05a computer in here larger\nthan you have ever seen.  It has no manufacturers name on it, but it\ndoes have a sign that says: This machine's name is 'endgame'.  The\nexit is\r04southwest\r05no console here on which you could\ntype.",
+	{ N, N, N, N, N, N, N, 94, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 96: Endgame N/S hallway */
+{
+	"Endgame N/S hallway",
+	"\r18a \r27",
+	{ 97, 0, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 97: Question room 1 */
+{
+	"Question room 1",
+	"You have reached a question room.  You must answer a question correctly in\norder to get by.  Use the 'answer' command to answer the question."
+	"order to get by.  Use the 'answer' command to answer the question.",
+	{ N, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 98: Endgame N/S hallway */
+{
+	"Endgame N/S hallway",
+	"\r18a \r27",
+	{ 99, 97, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 99: Question room 2 */
+{
+	"Question room 2",
+	"\r18a second question room.",
+	{ N, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 100: Endgame N/S hallway */
+{
+	"Endgame N/S hallway",
+	"\r18a \r27",
+	{ 101, 99, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 101: Question room 3 */
+{
+	"Question room 3",
+	"\r18a third question room.",
+	{ N, N, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ SP, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 102: Endgame treasure room */
+{
+	"Endgame treasure room",
+	"\r18the endgame treasure room.  A door leads out\r04north, and\na hallway leads\r04south.",
+	{ 103, 101, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 103: Winner's room */
+{
+	"Winner's room",
+	"\r18the winner's room.  A door leads back\r04south.",
+	{ N, 102, N, N, N, N, N, N, N, N, N, N },
+	{ E, E, E, E },
+	{ OBJ_MONA, E, E, E, E, E, E, E },
+	E,
+	0
+},
+
+/* 104: PC area */
+{
+	"PC area",
+	"You have reached a dead end\r05a PC on the floor here.  Above\nit is a sign that reads:\n\a7Type the 'reset' command to type on the PC.\nA hole leads north.",
+	{ 51, N, N, N, N, N, N, N, N, N, N, N },
+	{ POBJ_PC, E, E, E },
+	{ E, E, E, E, E, E, E, E },
+	E,
+	0
+}
+
 };
 
-/* ============================================================
- * ROOM SHORT NAMES
- * ============================================================ */
-
-const char *room_name[NUM_ROOMS] = {
-    "Treasure room",             /*  0 */
-    "Dead end",                  /*  1 */
-    "E/W Dirt road",             /*  2 */
-    "Fork",                      /*  3 */
-    "NE/SW road",                /*  4 */
-    "Building front",            /*  5 */
-    "SE/NW road",                /*  6 */
-    "Bear hangout",              /*  7 */
-    "Old Building hallway",      /*  8 */
-    "Mailroom",                  /*  9 */
-    "Computer room",             /* 10 */
-    "Meadow",                    /* 11 */
-    "Receiving room",            /* 12 */
-    "Northbound Hallway",        /* 13 */
-    "Sauna",                     /* 14 */
-    "End of N/S Hallway",        /* 15 */
-    "Weight room",               /* 16 */
-    "Maze button room",          /* 17 */
-    "Maze",                      /* 18 */
-    "Maze",                      /* 19 */
-    "Maze",                      /* 20 */
-    "Maze",                      /* 21 */
-    "Maze",                      /* 22 */
-    "Reception area",            /* 23 */
-    "Health Club front",         /* 24 */
-    "Lakefront North",           /* 25 */
-    "Lakefront South",           /* 26 */
-    "Hidden area",               /* 27 */
-    "Cave Entrance",             /* 28 */
-    "Misty Room",                /* 29 */
-    "Cave E/W passage",          /* 30 */
-    "N/S/W Junction",            /* 31 */
-    "North end of cave passage", /* 32 */
-    "South end of cave passage", /* 33 */
-    "Bedroom",                   /* 34 */
-    "Bathroom",                  /* 35 */
-    "Urinal",                    /* 36 */
-    "NE end of NE/SW cave passage", /* 37 */
-    "NE/SW-E/W junction",        /* 38 */
-    "SW end of NE/SW cave passage", /* 39 */
-    "East end of E/W cave passage", /* 40 */
-    "West end of E/W cave passage", /* 41 */
-    "Horseshoe boulder room",    /* 42 */
-    "Empty room",                /* 43 */
-    "Blue room",                 /* 44 */
-    "Yellow room",               /* 45 */
-    "Red room",                  /* 46 */
-    "Long n/s hallway",          /* 47 */
-    "3/4 north",                 /* 48 */
-    "North end of long hallway", /* 49 */
-    "3/4 south",                 /* 50 */
-    "South end of long hallway", /* 51 */
-    "Stair landing",             /* 52 */
-    "Up/down staircase",         /* 53 */
-    "Top of staircase.",         /* 54 */
-    "NE crawlway",               /* 55 */
-    "Small crawlspace",          /* 56 */
-    "Gamma computing center",    /* 57 */
-    "Post office",               /* 58 */
-    "Main-Maple intersection",   /* 59 */
-    "Main-Oaktree intersection", /* 60 */
-    "Main-Vermont intersection", /* 61 */
-    "Main-Sycamore intersection",/* 62 */
-    "First-Maple intersection",  /* 63 */
-    "First-Oaktree intersection",/* 64 */
-    "First-Vermont intersection",/* 65 */
-    "First-Sycamore intersection",/* 66 */
-    "Second-Maple intersection", /* 67 */
-    "Second-Oaktree intersection",/* 68 */
-    "Second-Vermont intersection",/* 69 */
-    "Second-Sycamore intersection",/* 70 */
-    "Third-Maple intersection",  /* 71 */
-    "Third-Oaktree intersection",/* 72 */
-    "Third-Vermont intersection",/* 73 */
-    "Third-Sycamore intersection",/* 74 */
-    "Fourth-Maple intersection", /* 75 */
-    "Fourth-Oaktree intersection",/* 76 */
-    "Fourth-Vermont intersection",/* 77 */
-    "Fourth-Sycamore intersection",/* 78 */
-    "Fifth-Maple intersection",  /* 79 */
-    "Fifth-Oaktree intersection",/* 80 */
-    "Fifth-Vermont intersection",/* 81 */
-    "Fifth-Sycamore intersection",/* 82 */
-    "Museum entrance",           /* 83 */
-    "Museum lobby",              /* 84 */
-    "Geological display",        /* 85 */
-    "Marine life area",          /* 86 */
-    "Maintenance room",          /* 87 */
-    "Classroom",                 /* 88 */
-    "Vermont station",           /* 89 */
-    "Museum station",            /* 90 */
-    "N/S tunnel",                /* 91 */
-    "North end of N/S tunnel",   /* 92 */
-    "Top of subway stairs",      /* 93 */
-    "Bottom of subway stairs",   /* 94 */
-    "Endgame computer room",     /* 95 */
-    "Endgame N/S hallway",       /* 96 */
-    "Question room 1",           /* 97 */
-    "Endgame N/S hallway",       /* 98 */
-    "Question room 2",           /* 99 */
-    "Endgame N/S hallway",       /* 100 */
-    "Question room 3",           /* 101 */
-    "Endgame treasure room",     /* 102 */
-    "Winner's room",             /* 103 */
-    "PC area"                    /* 104 */
-};
-
-/* Lowercase hyphenated names for unix ls/cd (computed from room_name) */
-const char *room_short[NUM_ROOMS] = {
-    "treasure-room",              /*  0 */
-    "dead-end",                   /*  1 */
-    "e-w-dirt-road",              /*  2 */
-    "fork",                       /*  3 */
-    "ne-sw-road",                 /*  4 */
-    "building-front",             /*  5 */
-    "se-nw-road",                 /*  6 */
-    "bear-hangout",               /*  7 */
-    "old-building-hallway",       /*  8 */
-    "mailroom",                   /*  9 */
-    "computer-room",              /* 10 */
-    "meadow",                     /* 11 */
-    "receiving-room",             /* 12 */
-    "northbound-hallway",         /* 13 */
-    "sauna",                      /* 14 */
-    "end-of-n-s-hallway",         /* 15 */
-    "weight-room",                /* 16 */
-    "maze-button-room",           /* 17 */
-    "maze",                       /* 18 */
-    "maze",                       /* 19 */
-    "maze",                       /* 20 */
-    "maze",                       /* 21 */
-    "maze",                       /* 22 */
-    "reception-area",             /* 23 */
-    "health-club-front",          /* 24 */
-    "lakefront-north",            /* 25 */
-    "lakefront-south",            /* 26 */
-    "hidden-area",                /* 27 */
-    "cave-entrance",              /* 28 */
-    "misty-room",                 /* 29 */
-    "cave-e-w-passage",           /* 30 */
-    "n-s-w-junction",             /* 31 */
-    "north-end-of-cave-passage",  /* 32 */
-    "south-end-of-cave-passage",  /* 33 */
-    "bedroom",                    /* 34 */
-    "bathroom",                   /* 35 */
-    "urinal",                     /* 36 */
-    "ne-end-of-ne-sw-cave-passage", /* 37 */
-    "ne-sw-e-w-junction",         /* 38 */
-    "sw-end-of-ne-sw-cave-passage", /* 39 */
-    "east-end-of-e-w-cave-passage", /* 40 */
-    "west-end-of-e-w-cave-passage", /* 41 */
-    "horseshoe-boulder-room",     /* 42 */
-    "empty-room",                 /* 43 */
-    "blue-room",                  /* 44 */
-    "yellow-room",                /* 45 */
-    "red-room",                   /* 46 */
-    "long-n-s-hallway",           /* 47 */
-    "3-4-north",                  /* 48 */
-    "north-end-of-long-hallway",  /* 49 */
-    "3-4-south",                  /* 50 */
-    "south-end-of-long-hallway",  /* 51 */
-    "stair-landing",              /* 52 */
-    "up-down-staircase",          /* 53 */
-    "top-of-staircase.",          /* 54 */
-    "ne-crawlway",                /* 55 */
-    "small-crawlspace",           /* 56 */
-    "gamma-computing-center",     /* 57 */
-    "post-office",                /* 58 */
-    "main-maple-intersection",    /* 59 */
-    "main-oaktree-intersection",  /* 60 */
-    "main-vermont-intersection",  /* 61 */
-    "main-sycamore-intersection", /* 62 */
-    "first-maple-intersection",   /* 63 */
-    "first-oaktree-intersection", /* 64 */
-    "first-vermont-intersection", /* 65 */
-    "first-sycamore-intersection",/* 66 */
-    "second-maple-intersection",  /* 67 */
-    "second-oaktree-intersection",/* 68 */
-    "second-vermont-intersection",/* 69 */
-    "second-sycamore-intersection",/* 70 */
-    "third-maple-intersection",   /* 71 */
-    "third-oaktree-intersection", /* 72 */
-    "third-vermont-intersection", /* 73 */
-    "third-sycamore-intersection",/* 74 */
-    "fourth-maple-intersection",  /* 75 */
-    "fourth-oaktree-intersection",/* 76 */
-    "fourth-vermont-intersection",/* 77 */
-    "fourth-sycamore-intersection",/* 78 */
-    "fifth-maple-intersection",   /* 79 */
-    "fifth-oaktree-intersection", /* 80 */
-    "fifth-vermont-intersection", /* 81 */
-    "fifth-sycamore-intersection",/* 82 */
-    "museum-entrance",            /* 83 */
-    "museum-lobby",               /* 84 */
-    "geological-display",         /* 85 */
-    "marine-life-area",           /* 86 */
-    "maintenance-room",           /* 87 */
-    "classroom",                  /* 88 */
-    "vermont-station",            /* 89 */
-    "museum-station",             /* 90 */
-    "n-s-tunnel",                 /* 91 */
-    "north-end-of-n-s-tunnel",    /* 92 */
-    "top-of-subway-stairs",       /* 93 */
-    "bottom-of-subway-stairs",    /* 94 */
-    "endgame-computer-room",      /* 95 */
-    "endgame-n-s-hallway",        /* 96 */
-    "question-room-1",            /* 97 */
-    "endgame-n-s-hallway",        /* 98 */
-    "question-room-2",            /* 99 */
-    "endgame-n-s-hallway",        /* 100 */
-    "question-room-3",            /* 101 */
-    "endgame-treasure-room",      /* 102 */
-    "winner's-room",              /* 103 */
-    "pc-area"                     /* 104 */
-};
-
-/* ============================================================
- * DUNGEON MAP  [room][dir] = dest | ROOM_NONE | ROOM_SPECIAL
- * Directions: N S E W NE SE NW SW UP DOWN IN OUT
- * ROOM_NONE=-1, ROOM_SPECIAL=127 (original 255 → 127 for int8_t)
- * ============================================================ */
-#define S ROOM_SPECIAL
-#define N ROOM_NONE
-const int8_t dungeon_map[NUM_ROOMS][NUM_DIRS] = {
-/*        N   S   E   W  NE  SE  NW  SW  UP  DN  IN  OT */
-/* 0 */ { 96,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/* 1 */ {  N,  N,  2,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/* 2 */ {  N,  N,  3,  1,  N,  N,  N,  N,  N,  N,  N,  N },
-/* 3 */ {  N,  N,  N,  2,  4,  6,  N,  N,  N,  N,  N,  N },
-/* 4 */ {  N,  N,  N,  N,  5,  N,  N,  3,  N,  N,  N,  N },
-/* 5 */ {  N,  N,  N,  N,  S,  N,  N,  4,  N,  N,  S,  N },
-/* 6 */ {  N,  N,  N,  N,  N,  7,  3,  N,  N,  N,  N,  N },
-/* 7 */ {  N,  N,  N,  N,  N,  S,  6, 27,  N,  N,  N,  N },
-/* 8 */ {  S,  5,  9, 10,  N,  N,  N,  5,  N,  N,  N,  5 },
-/* 9 */ {  N,  N,  N,  8,  N,  N,  N,  N,  N,  N,  N,  N },
-/*10 */ {  N,  N,  8,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*11 */ {  N,  8,  N, 58,  N,  N,  N,  N,  N,  N,  N,  N },
-/*12 */ {  N,  N, 13,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*13 */ { 15,  N, 14, 12,  N,  N,  N,  N,  N,  N,  N,  N },
-/*14 */ {  N,  N,  N, 13,  N,  N,  N,  N,  N,  N,  N,  N },
-/*15 */ {  N, 13, 16,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*16 */ {  N,  N,  N, 15,  N,  N,  N,  N,  N, 17, 16,  N },
-/*17 */ {  N,  N, 17, 17, 17, 17,  S, 17,  S, 17,  N,  N },
-/*18 */ { 18, 18, 18, 18, 18,  N, 18, 18, 19, 18,  N,  N },
-/*19 */ {  N, 18, 18, 19, 19, 20, 19, 19,  N, 18,  N,  N },
-/*20 */ {  N,  N,  N, 18,  N,  N,  N,  N,  N, 21,  N,  N },
-/*21 */ {  N,  N,  N,  N,  N, 20, 22,  N,  N,  N,  N,  N },
-/*22 */ { 18, 18, 18, 18, 16, 18, 23, 18, 18, 18, 18, 18 },
-/*23 */ {  N,  S,  N,  N,  N, 19,  N,  N,  N,  N,  N,  N },
-/*24 */ { 23, 25,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*25 */ { 24,  S,  N,  N,  N,  N,  N,  N,  N,  N,  S,  N },
-/*26 */ {  S, 28,  N,  N,  N,  N,  N,  N,  N,  N,  S,  N },
-/*27 */ {  N,  N,  N,  N,  7,  N,  N,  N,  N,  N,  N,  N },
-/*28 */ { 26,  S,  N,  N,  N,  N,  N,  N,  N,  N,  S,  N },
-/*29 */ {  N,  N, 30,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*30 */ {  N,  N, 31, 29,  N,  N,  N,  N,  N,  N,  N,  N },
-/*31 */ { 32, 33,  N, 30,  N,  N,  N,  N,  N,  N,  N,  N },
-/*32 */ {  N, 31,  N,  S,  N,  N,  N,  N,  N, 34,  N,  N },
-/*33 */ { 31,  N,  N,  N,  N,  N,  N,  N,  N, 35,  N,  N },
-/*34 */ {  N, 35,  N,  N,  N,  N,  N,  N, 32, 37,  N,  N },
-/*35 */ { 34,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*36 */ {  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*37 */ {  N,  N,  N,  N,  N,  N,  N, 38, 34,  N,  N,  N },
-/*38 */ {  N,  N, 40, 41, 37,  N,  N, 39,  N,  N,  N,  N },
-/*39 */ {  N,  N,  N,  N, 38,  N,  N,  N,  N,  N,  N,  N },
-/*40 */ {  N,  N,  N, 38,  N,  N,  N,  N, 42,  N,  N,  N },
-/*41 */ {  N,  N, 38,  N,  N,  N,  N,  N,  N, 43,  N,  N },
-/*42 */ {  N,  N,  N,  N,  N,  N,  N,  N,  N, 40,  N,  N },
-/*43 */ { 44,  N, 46,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*44 */ {  N, 43, 45,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*45 */ {  N, 46,  N, 44,  N,  N,  N,  N,  N,  N,  N,  N },
-/*46 */ { 45,  N,  N, 43,  N,  N,  N,  N,  N,  S,  N,  N },
-/*47 */ { 48, 50,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*48 */ { 49, 47,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*49 */ {  N, 48,  N,  N,  N,  N,  N,  N, 52,  N,  N,  N },
-/*50 */ { 47, 51,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*51 */ { 50,104,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*52 */ {  N,  N,  N,  N,  N,  N,  N,  N, 53, 49,  N,  N },
-/*53 */ {  N,  N,  N,  N,  N,  N,  N,  N, 54, 52,  N,  N },
-/*54 */ {  N,  N,  N,  N, 55,  N,  N,  N,  N, 53,  N,  N },
-/*55 */ {  N,  N,  N,  N, 56,  N,  N, 54,  N,  N,  N, 54 },
-/*56 */ {  N,  N,  N,  N,  N,  N,  N, 55,  N, 31,  N,  N },
-/*57 */ {  N,  N, 32,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*58 */ { 59,  N, 11,  N,  N,  N,  N,  N,  N,  N,  S,  S },
-/*59 */ { 60, 58, 63,  N,  N,  N,  S,  N,  N,  N,  S,  S },
-/*60 */ { 61, 59, 64,  N,  N,  N,  N,  N,  N,  N,  S,  S },
-/*61 */ { 62, 60, 65,  N,  N,  N,  N,  N,  N,  N,  S,  S },
-/*62 */ {  N, 61, 66,  N,  N,  N,  N,  N,  N,  N,  S,  S },
-/*63 */ { 64,  N, 67, 59,  N,  N,  N,  N,  N,  N,  S,  S },
-/*64 */ { 65, 63, 68, 60,  N,  N,  N,  N,  N,  N,  S,  S },
-/*65 */ { 66, 64, 69, 61,  N,  N,  N,  N,  N,  N,  S,  S },
-/*66 */ {  N, 65, 70, 62,  N,  N,  N,  N,  N,  N,  S,  S },
-/*67 */ { 68,  N, 71, 63,  N,  N,  N,  N,  N,  N,  S,  S },
-/*68 */ { 69, 67, 72, 64,  N,  N,  N,  N,  N,  N,  S,  S },
-/*69 */ { 70, 68, 73, 65,  N,  N,  N,  N,  N,  N,  S,  S },
-/*70 */ {  N, 69, 74, 66,  N,  N,  N,  N,  N,  N,  S,  S },
-/*71 */ { 72,  N, 75, 67,  N,  N,  N,  N,  N,  N,  S,  S },
-/*72 */ { 73, 71, 76, 68,  N,  N,  N,  N,  N,  N,  S,  S },
-/*73 */ { 74, 72, 77, 69,  N,  N,  N,  N,  N,  N,  S,  S },
-/*74 */ {  N, 73, 78, 70,  N,  N,  N,  N,  N,  N,  S,  S },
-/*75 */ { 76,  N, 79, 71,  N,  N,  N,  N,  N,  N,  S,  S },
-/*76 */ { 77, 75, 80, 72,  N,  N,  N,  N,  N,  N,  S,  S },
-/*77 */ { 78, 76, 81, 73,  N,  N,  N,  N,  N,  N,  S,  S },
-/*78 */ {  N, 77, 82, 74,  N,  N,  N,  N,  N,  N,  S,  S },
-/*79 */ { 80,  N,  N, 75,  N,  N,  N,  N,  N,  N,  S,  S },
-/*80 */ { 81, 79,  S, 76,  N,  N,  N,  N,  N,  N,  S,  S },
-/*81 */ { 82, 80,  N, 77,  N,  N,  N,  N,  N,  N,  S,  S },
-/*82 */ {  N, 81,  N, 78,  N,  N,  N,  N,  N,  N,  S,  S },
-/*83 */ { 84,  N,  N,  N,  N, 59,  N,  N,  N,  N,  S,  S },
-/*84 */ {  N, 83, 85,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*85 */ { 86,  N, 87, 84,  N,  N,  N,  N,  N,  N,  N,  N },
-/*86 */ {  N, 85, 88,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*87 */ { 88,  N,  N, 85,  N,  N,  N,  N,  N,  N,  N,  N },
-/*88 */ {  N, 87,  S, 86,  N,  N,  N,  N,  N,  N,  N,  N },
-/*89 */ {  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  S,  N },
-/*90 */ { 91,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*91 */ { 92, 90,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*92 */ {  N, 91,  N,  N,  N,  N,  N,  N, 93, 94,  N,  N },
-/*93 */ {  N,  N,  N, 88,  N,  N,  N,  N,  N, 92,  N,  N },
-/*94 */ {  N,  N,  N,  N, 95,  N,  N,  N, 92,  N,  N,  N },
-/*95 */ {  N,  N,  N,  N,  N,  N,  N, 94,  N,  N,  N,  N },
-/*96 */ { 97,  0,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*97 */ {  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*98 */ { 99, 97,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*99 */ {  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*100*/ {101, 99,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*101*/ {  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*102*/ {103,101,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*103*/ {  N,102,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N },
-/*104*/ { 51,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N,  N }
-};
-#undef S
 #undef N
-
-/* ============================================================
- * LIGHT ROOMS (no lamp needed), terminated by 0xFF
- * ============================================================ */
-const uint8_t light_rooms[] = {
-     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
-    24, 25, 26, 27, 28,
-    58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
-    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
-    0xFF
-};
-
-/* ============================================================
- * REGULAR OBJECT DATA (indices 0-27)
- * ============================================================ */
-const char *obj_room_msg[NUM_OBJS] = {
-    "There is a shovel here.",                          /*  0 shovel    */
-    "There is a lamp nearby.",                          /*  1 lamp      */
-    "There is a CPU card here.",                        /*  2 cpu       */
-    "There is some food here.",                         /*  3 food      */
-    "There is a shiny brass key here.",                 /*  4 key       */
-    "There is a slip of paper here.",                   /*  5 paper     */
-    "There is a wax statuette of Richard Stallman here.", /*  6 rms     */
-    "There is a shimmering diamond here.",              /*  7 diamond   */
-    "There is a 10 pound weight here.",                 /*  8 weight    */
-    "There is a life preserver here.",                  /*  9 life      */
-    "There is an emerald bracelet here.",               /* 10 emerald   */
-    "There is a gold bar here.",                        /* 11 gold      */
-    "There is a platinum bar here.",                    /* 12 platinum  */
-    "There is a beach towel on the ground here.",       /* 13 towel     */
-    "There is an axe here.",                            /* 14 axe       */
-    "There is a silver bar here.",                      /* 15 silver    */
-    "There is a bus driver's license here.",            /* 16 license   */
-    "There are some valuable coins here.",              /* 17 coins     */
-    "There is a jewel-encrusted egg here.",             /* 18 egg       */
-    "There is a glass jar here.",                       /* 19 jar       */
-    "There is a dinosaur bone here.",                   /* 20 bone      */
-    "There is a packet of nitric acid here.",           /* 21 nitric    */
-    "There is a packet of glycerine here.",             /* 22 glycerine */
-    "There is a valuable ruby here.",                   /* 23 ruby      */
-    "There is a valuable amethyst here.",               /* 24 amethyst  */
-    "The Mona Lisa is here.",                           /* 25 mona      */
-    "There is a 100 dollar bill here.",                 /* 26 bill      */
-    "There is a floppy disk here."                      /* 27 floppy    */
-};
-
-const char *obj_inv_msg[NUM_OBJS] = {
-    "A shovel",         /*  0 */
-    "A lamp",           /*  1 */
-    "A computer board", /*  2 */
-    "Some food",        /*  3 */
-    "A brass key",      /*  4 */
-    "A slip of paper",  /*  5 */
-    "An RMS statuette", /*  6 */
-    "A diamond",        /*  7 */
-    "A weight",         /*  8 */
-    "A life preserver", /*  9 */
-    "A bracelet",       /* 10 */
-    "A gold bar",       /* 11 */
-    "A platinum bar",   /* 12 */
-    "A beach towel",    /* 13 */
-    "An axe",           /* 14 */
-    "A silver bar",     /* 15 */
-    "A license",        /* 16 */
-    "Some valuable coins", /* 17 */
-    "A valuable egg",   /* 18 */
-    "A glass jar",      /* 19 */
-    "A bone",           /* 20 */
-    "Some nitric acid", /* 21 */
-    "Some glycerine",   /* 22 */
-    "A ruby",           /* 23 */
-    "An amethyst",      /* 24 */
-    "The Mona Lisa",    /* 25 */
-    "A $100 bill",      /* 26 */
-    "A floppy disk"     /* 27 */
-};
-
-/* NULL means "I see nothing special about that." */
-const char *obj_phys_desc[NUM_OBJS] = {
-    /* 0 shovel */
-    "It is a normal shovel with a price tag attached that says $19.99.",
-    /* 1 lamp */
-    "The lamp is hand-crafted by Geppetto.",
-    /* 2 cpu */
-    "The CPU board has a VAX chip on it.  It seems to have\n"
-    "2 Megabytes of RAM onboard.",
-    /* 3 food */
-    "It looks like some kind of meat.  Smells pretty bad.",
-    /* 4 key */
-    NULL,
-    /* 5 paper */
-    "The paper says: Don't forget to type 'help' for help.  Also, remember\n"
-    "this word: 'worms'",
-    /* 6 rms */
-    "The statuette is of the likeness of Richard Stallman, the author of the\n"
-    "famous EMACS editor.  You notice that he is not wearing any shoes.",
-    /* 7 diamond */
-    NULL,
-    /* 8 weight */
-    "You observe that the weight is heavy.",
-    /* 9 life preserver */
-    "It says S. S. Minnow.",
-    /* 10 emerald */
-    NULL,
-    /* 11 gold */
-    NULL,
-    /* 12 platinum */
-    NULL,
-    /* 13 towel */
-    "It has a picture of snoopy on it.",
-    /* 14 axe */
-    NULL,
-    /* 15 silver */
-    NULL,
-    /* 16 license */
-    "It has your picture on it!",
-    /* 17 coins */
-    "They are old coins from the 19th century.",
-    /* 18 egg */
-    "It is a valuable Fabrege egg.",
-    /* 19 jar */
-    "It is a plain glass jar.",
-    /* 20 bone */
-    NULL,
-    /* 21 nitric */
-    NULL,
-    /* 22 glycerine */
-    NULL,
-    /* 23 ruby */
-    NULL,
-    /* 24 amethyst */
-    NULL,
-    /* 25 mona */
-    NULL,
-    /* 26 bill */
-    NULL,
-    /* 27 floppy */
-    NULL
-};
-
-const uint8_t obj_weight[NUM_OBJS] = {
-    2,1,1,1,1,0,2,2,10,3,1,1,1,0,1,1,0,1,1,1,1,0,0,2,2,1,0,0
-};
-
-const uint8_t obj_pts[NUM_OBJS] = {
-    0,0,0,0,0,0,0,10,0,0,10,10,10,0,0,10,0,10,10,0,0,0,0,10,10,10,10,0
-};
-
-const char *obj_file[NUM_OBJS] = {
-    "shovel.o","lamp.o","cpu.o","food.o","key.o","paper.o",
-    "rms.o","diamond.o","weight.o","preserver.o","bracelet.o",
-    "gold.o","platinum.o","towel.o","axe.o","silver.o","license.o",
-    "coins.o","egg.o","jar.o","bone.o","nitric.o","glycerine.o",
-    "ruby.o","amethyst.o","mona.o","bill.o","floppy.o"
-};
-
-/* ============================================================
- * PERMANENT OBJECT DATA (index by abs(pobj_id), 1-based)
- * NULL means no room message / no examine text
- * ============================================================ */
-const char *pobj_room_msg[NUM_POBJS] = {
-    NULL,                                          /*  0 unused       */
-    "There is a large boulder here.",              /*  1 boulder      */
-    NULL,                                          /*  2 tree         */
-    "There is a ferocious bear here!",             /*  3 bear         */
-    NULL,                                          /*  4 bin          */
-    NULL,                                          /*  5 computer     */
-    "There is a worthless pile of protoplasm here.", /*  6 protoplasm */
-    NULL,                                          /*  7 dial         */
-    NULL,                                          /*  8 button       */
-    NULL,                                          /*  9 chute        */
-    NULL,                                          /* 10 painting     */
-    NULL,                                          /* 11 bed          */
-    NULL,                                          /* 12 urinal       */
-    NULL,                                          /* 13 urine        */
-    NULL,                                          /* 14 pipes        */
-    "There is a box with a slit in it, bolted to the wall here.", /* 15 box */
-    NULL,                                          /* 16 cable        */
-    NULL,                                          /* 17 mail         */
-    "There is a bus here.",                        /* 18 bus          */
-    NULL,                                          /* 19 gate         */
-    NULL,                                          /* 20 cliff        */
-    NULL,                                          /* 21 dinosaur     */
-    NULL,                                          /* 22 fish         */
-    NULL,                                          /* 23 tanks        */
-    NULL,                                          /* 24 switch       */
-    NULL,                                          /* 25 blackboard   */
-    NULL,                                          /* 26 disposal     */
-    NULL,                                          /* 27 ladder       */
-    NULL,                                          /* 28 train        */
-    NULL,                                          /* 29 pc           */
-    NULL,                                          /* 30 coconut      */
-    NULL,                                          /* 31 (unused)     */
-    NULL                                           /* 32 lake         */
-};
-
-const char *pobj_exam_desc[NUM_POBJS] = {
-    NULL,                                          /*  0 unused       */
-    "It is just a boulder.  It cannot be moved.",  /*  1 boulder      */
-    "They are palm trees with a bountiful supply of coconuts in them.", /* 2 tree */
-    "It looks like a grizzly to me.",              /*  3 bear         */
-    "All of the bins are empty.  Looking closely you can see that there\n"
-    "are names written at the bottom of each bin, but most of them are\n"
-    "faded away so that you cannot read them.  You can only make out three\n"
-    "names:\n"
-    "                   Jeffrey Collier\n"
-    "                   Robert Toukmond\n"
-    "                   Thomas Stock\n",           /*  4 bin          */
-    NULL,                                          /*  5 computer     */
-    "It is just a garbled mess.",                  /*  6 protoplasm   */
-    "The dial points to a temperature scale which has long since faded away.", /* 7 dial */
-    NULL,                                          /*  8 button       */
-    NULL,                                          /*  9 chute        */
-    "It is a velvet painting of Elvis Presley.  It seems to be nailed to the\n"
-    "wall, and you cannot move it.",               /* 10 painting     */
-    "It is a queen sized bed, with a very firm mattress.", /* 11 bed  */
-    "The urinal is very clean compared with everything else in the cave.  There\n"
-    "isn't even any rust.  Upon close examination you realize that the drain at the\n"
-    "bottom is missing, and there is just a large hole leading down the\n"
-    "pipes into nowhere.  The hole is too small for a person to fit in.  The\n"
-    "flush handle is so clean that you can see your reflection in it.", /* 12 urinal */
-    NULL,                                          /* 13 urine        */
-    NULL,                                          /* 14 pipes        */
-    "The box has a slit in the top of it, and on it, in sloppy handwriting, is\n"
-    "written: 'For key upgrade, put key in here.'", /* 15 box         */
-    NULL,                                          /* 16 cable        */
-    "It says 'express mail' on it.",               /* 17 mail         */
-    "It is a 35 passenger bus with the company name 'mobytours' on it.", /* 18 bus */
-    "It is a large metal gate that is too big to climb over.", /* 19 gate */
-    "It is a HIGH cliff.",                         /* 20 cliff        */
-    "Unfortunately you do not know enough about dinosaurs to tell very much about\n"
-    "it.  It is very big, though.",                /* 21 dinosaur     */
-    "The fish look like they were once quite beautiful.", /* 22 fish   */
-    NULL,                                          /* 23 tanks        */
-    NULL,                                          /* 24 switch       */
-    NULL,                                          /* 25 blackboard   */
-    NULL,                                          /* 26 disposal     */
-    "It is a normal ladder that is permanently attached to the hole.", /* 27 ladder */
-    "It is a passenger train that is ready to go.", /* 28 train       */
-    "It is a personal computer that has only one floppy disk drive.", /* 29 pc */
-    NULL,                                          /* 30 coconut      */
-    NULL,                                          /* 31 (unused)     */
-    NULL                                           /* 32 lake         */
-};
-
-/* ============================================================
- * OBJECT NAME LOOKUP TABLE
- * num: 0-27 = regular, negative = pobj, OBJ_SPECIAL for 'special'
- * Terminated by NULL word entry.
- * ============================================================ */
-const struct obj_name_entry obj_name_table[] = {
-    { "shovel",     OBJ_SHOVEL    },
-    { "lamp",       OBJ_LAMP      },
-    { "cpu",        OBJ_CPU       },
-    { "board",      OBJ_CPU       },
-    { "card",       OBJ_CPU       },
-    { "chip",       OBJ_CPU       },
-    { "food",       OBJ_FOOD      },
-    { "key",        OBJ_KEY       },
-    { "paper",      OBJ_PAPER     },
-    { "slip",       OBJ_PAPER     },
-    { "rms",        OBJ_RMS       },
-    { "statue",     OBJ_RMS       },
-    { "statuette",  OBJ_RMS       },
-    { "stallman",   OBJ_RMS       },
-    { "diamond",    OBJ_DIAMOND   },
-    { "weight",     OBJ_WEIGHT    },
-    { "life",       OBJ_LIFE      },
-    { "preserver",  OBJ_LIFE      },
-    { "bracelet",   OBJ_EMERALD   },
-    { "emerald",    OBJ_EMERALD   },
-    { "gold",       OBJ_GOLD      },
-    { "platinum",   OBJ_PLATINUM  },
-    { "towel",      OBJ_TOWEL     },
-    { "beach",      OBJ_TOWEL     },
-    { "axe",        OBJ_AXE       },
-    { "silver",     OBJ_SILVER    },
-    { "license",    OBJ_LICENSE   },
-    { "coins",      OBJ_COINS     },
-    { "egg",        OBJ_EGG       },
-    { "jar",        OBJ_JAR       },
-    { "bone",       OBJ_BONE      },
-    { "acid",       OBJ_NITRIC    },
-    { "nitric",     OBJ_NITRIC    },
-    { "glycerine",  OBJ_GLYCERINE },
-    { "ruby",       OBJ_RUBY      },
-    { "amethyst",   OBJ_AMETHYST  },
-    { "mona",       OBJ_MONA      },
-    { "bill",       OBJ_BILL      },
-    { "floppy",     OBJ_FLOPPY    },
-    { "disk",       OBJ_FLOPPY    },
-    { "boulder",    POBJ_BOULDER  },
-    { "tree",       POBJ_TREE     },
-    { "trees",      POBJ_TREE     },
-    { "palm",       POBJ_TREE     },
-    { "bear",       POBJ_BEAR     },
-    { "bin",        POBJ_BIN      },
-    { "bins",       POBJ_BIN      },
-    { "cabinet",    POBJ_COMPUTER },
-    { "computer",   POBJ_COMPUTER },
-    { "vax",        POBJ_COMPUTER },
-    { "ibm",        POBJ_COMPUTER },
-    { "protoplasm", POBJ_PROTOPLASM },
-    { "dial",       POBJ_DIAL     },
-    { "button",     POBJ_BUTTON   },
-    { "chute",      POBJ_CHUTE    },
-    { "painting",   POBJ_PAINTING },
-    { "bed",        POBJ_BED      },
-    { "urinal",     POBJ_URINAL   },
-    { "urine",      POBJ_URINE    },
-    { "pipes",      POBJ_PIPES    },
-    { "pipe",       POBJ_PIPES    },
-    { "box",        POBJ_BOX      },
-    { "slit",       POBJ_BOX      },
-    { "cable",      POBJ_CABLE    },
-    { "ethernet",   POBJ_CABLE    },
-    { "mail",       POBJ_MAIL     },
-    { "drop",       POBJ_MAIL     },
-    { "bus",        POBJ_BUS      },
-    { "gate",       POBJ_GATE     },
-    { "cliff",      POBJ_CLIFF    },
-    { "skeleton",   POBJ_DINOSAUR },
-    { "dinosaur",   POBJ_DINOSAUR },
-    { "fish",       POBJ_FISH     },
-    { "tanks",      POBJ_TANKS    },
-    { "tank",       POBJ_TANKS    },
-    { "switch",     POBJ_SWITCH   },
-    { "blackboard", POBJ_BLACKBOARD },
-    { "disposal",   POBJ_DISPOSAL },
-    { "garbage",    POBJ_DISPOSAL },
-    { "ladder",     POBJ_LADDER   },
-    { "subway",     POBJ_TRAIN    },
-    { "train",      POBJ_TRAIN    },
-    { "pc",         POBJ_PC       },
-    { "drive",      POBJ_PC       },
-    { "coconut",    POBJ_COCONUT  },
-    { "coconuts",   POBJ_COCONUT  },
-    { "lake",       POBJ_LAKE     },
-    { "water",      POBJ_LAKE     },
-    { NULL,         0             }  /* terminator */
-};
-
-const int obj_name_table_size = 84; /* entries excluding terminator */
-
-/* ============================================================
- * IGNORED WORDS in verb parsing
- * ============================================================ */
-const char *ignore_words[] = { "the", "to", "at", NULL };
-const int ignore_words_size = 3;
-
-/* ============================================================
- * ROOM SILENT OBJECTS (constant, permanent, never change)
- * Each row has up to 4 entries; 0 terminates (all valid pobjs negative)
- * ============================================================ */
-const int8_t room_silent[NUM_ROOMS][4] = {
-/*  0 */ {  0,  0,  0,  0 },
-/*  1 */ { POBJ_TREE, POBJ_COCONUT, 0, 0 },
-/*  2 */ { POBJ_TREE, POBJ_COCONUT, 0, 0 },
-/*  3 */ {  0,  0,  0,  0 },
-/*  4 */ {  0,  0,  0,  0 },
-/*  5 */ {  0,  0,  0,  0 },
-/*  6 */ {  0,  0,  0,  0 },
-/*  7 */ {  0,  0,  0,  0 },
-/*  8 */ {  0,  0,  0,  0 },
-/*  9 */ { POBJ_BIN, 0, 0, 0 },
-/* 10 */ { POBJ_COMPUTER, 0, 0, 0 },
-/* 11 */ {  0,  0,  0,  0 },
-/* 12 */ {  0,  0,  0,  0 },
-/* 13 */ {  0,  0,  0,  0 },
-/* 14 */ { POBJ_DIAL, 0, 0, 0 },
-/* 15 */ {  0,  0,  0,  0 },
-/* 16 */ { POBJ_LADDER, 0, 0, 0 },
-/* 17 */ { POBJ_BUTTON, POBJ_LADDER, 0, 0 },
-/* 18 */ {  0,  0,  0,  0 },
-/* 19 */ {  0,  0,  0,  0 },
-/* 20 */ {  0,  0,  0,  0 },
-/* 21 */ {  0,  0,  0,  0 },
-/* 22 */ {  0,  0,  0,  0 },
-/* 23 */ {  0,  0,  0,  0 },
-/* 24 */ {  0,  0,  0,  0 },
-/* 25 */ { POBJ_LAKE, 0, 0, 0 },
-/* 26 */ { POBJ_LAKE, 0, 0, 0 },
-/* 27 */ {  0,  0,  0,  0 },
-/* 28 */ { POBJ_CHUTE, 0, 0, 0 },
-/* 29 */ {  0,  0,  0,  0 },
-/* 30 */ {  0,  0,  0,  0 },
-/* 31 */ {  0,  0,  0,  0 },
-/* 32 */ {  0,  0,  0,  0 },
-/* 33 */ {  0,  0,  0,  0 },
-/* 34 */ { POBJ_PAINTING, POBJ_BED, 0, 0 },
-/* 35 */ { POBJ_URINAL, POBJ_PIPES, 0, 0 },
-/* 36 */ {  0,  0,  0,  0 },
-/* 37 */ {  0,  0,  0,  0 },
-/* 38 */ {  0,  0,  0,  0 },
-/* 39 */ {  0,  0,  0,  0 },
-/* 40 */ {  0,  0,  0,  0 },
-/* 41 */ {  0,  0,  0,  0 },
-/* 42 */ { POBJ_BOULDER, 0, 0, 0 },
-/* 43 */ {  0,  0,  0,  0 },
-/* 44 */ {  0,  0,  0,  0 },
-/* 45 */ {  0,  0,  0,  0 },
-/* 46 */ {  0,  0,  0,  0 },
-/* 47 */ {  0,  0,  0,  0 },
-/* 48 */ {  0,  0,  0,  0 },
-/* 49 */ {  0,  0,  0,  0 },
-/* 50 */ {  0,  0,  0,  0 },
-/* 51 */ {  0,  0,  0,  0 },
-/* 52 */ {  0,  0,  0,  0 },
-/* 53 */ {  0,  0,  0,  0 },
-/* 54 */ {  0,  0,  0,  0 },
-/* 55 */ {  0,  0,  0,  0 },
-/* 56 */ {  0,  0,  0,  0 },
-/* 57 */ { POBJ_COMPUTER, POBJ_CABLE, 0, 0 },
-/* 58 */ { POBJ_MAIL, 0, 0, 0 },
-/* 59 */ { POBJ_GATE, 0, 0, 0 },
-/* 60 */ {  0,  0,  0,  0 },
-/* 61 */ {  0,  0,  0,  0 },
-/* 62 */ {  0,  0,  0,  0 },
-/* 63 */ {  0,  0,  0,  0 },
-/* 64 */ {  0,  0,  0,  0 },
-/* 65 */ {  0,  0,  0,  0 },
-/* 66 */ {  0,  0,  0,  0 },
-/* 67 */ {  0,  0,  0,  0 },
-/* 68 */ {  0,  0,  0,  0 },
-/* 69 */ {  0,  0,  0,  0 },
-/* 70 */ {  0,  0,  0,  0 },
-/* 71 */ {  0,  0,  0,  0 },
-/* 72 */ {  0,  0,  0,  0 },
-/* 73 */ {  0,  0,  0,  0 },
-/* 74 */ {  0,  0,  0,  0 },
-/* 75 */ {  0,  0,  0,  0 },
-/* 76 */ {  0,  0,  0,  0 },
-/* 77 */ {  0,  0,  0,  0 },
-/* 78 */ {  0,  0,  0,  0 },
-/* 79 */ {  0,  0,  0,  0 },
-/* 80 */ { POBJ_CLIFF, 0, 0, 0 },
-/* 81 */ {  0,  0,  0,  0 },
-/* 82 */ {  0,  0,  0,  0 },
-/* 83 */ {  0,  0,  0,  0 },
-/* 84 */ { POBJ_DINOSAUR, 0, 0, 0 },
-/* 85 */ {  0,  0,  0,  0 },
-/* 86 */ { POBJ_FISH, POBJ_TANKS, 0, 0 },
-/* 87 */ { POBJ_SWITCH, 0, 0, 0 },
-/* 88 */ { POBJ_BLACKBOARD, 0, 0, 0 },
-/* 89 */ { POBJ_TRAIN, 0, 0, 0 },
-/* 90 */ {  0,  0,  0,  0 },
-/* 91 */ {  0,  0,  0,  0 },
-/* 92 */ { POBJ_DISPOSAL, 0, 0, 0 },
-/* 93 */ {  0,  0,  0,  0 },
-/* 94 */ {  0,  0,  0,  0 },
-/* 95 */ { POBJ_COMPUTER, 0, 0, 0 },
-/* 96 */ {  0,  0,  0,  0 },
-/* 97 */ {  0,  0,  0,  0 },
-/* 98 */ {  0,  0,  0,  0 },
-/* 99 */ {  0,  0,  0,  0 },
-/*100 */ {  0,  0,  0,  0 },
-/*101 */ {  0,  0,  0,  0 },
-/*102 */ {  0,  0,  0,  0 },
-/*103 */ {  0,  0,  0,  0 },
-/*104 */ { POBJ_PC, 0, 0, 0 }
-};
-
-/* ============================================================
- * INITIAL ROOM OBJECTS (copied to mutable g_room_obj at startup)
- * Values: 0-27 regular, negative pobj, OBJ_SPECIAL, OBJ_EMPTY=end
- * Note: egg (OBJ_EGG) placed randomly at startup (rooms 60-77)
- * ============================================================ */
-#define E OBJ_EMPTY
-#define SP OBJ_SPECIAL
-const int8_t initial_room_obj[NUM_ROOMS][MAX_OBJS_PER_ROOM] = {
-/* 0  treasure     */ { E, E, E, E, E, E, E, E },
-/* 1  dead-end     */ { OBJ_SHOVEL, E, E, E, E, E, E, E },
-/* 2  ew-dirt      */ { POBJ_BOULDER, E, E, E, E, E, E, E },
-/* 3  fork         */ { E, E, E, E, E, E, E, E },
-/* 4  nesw-road    */ { E, E, E, E, E, E, E, E },
-/* 5  bldg-front   */ { E, E, E, E, E, E, E, E },
-/* 6  senw-road    */ { OBJ_FOOD, E, E, E, E, E, E, E },
-/* 7  bear-hangout */ { POBJ_BEAR, E, E, E, E, E, E, E },
-/* 8  old-bldg     */ { E, E, E, E, E, E, E, E },
-/* 9  mailroom     */ { E, E, E, E, E, E, E, E },
-/* 10 computer-rm  */ { SP, E, E, E, E, E, E, E },
-/* 11 meadow       */ { OBJ_LAMP, OBJ_LICENSE, OBJ_SILVER, E, E, E, E, E },
-/* 12 receiving    */ { E, E, E, E, E, E, E, E },
-/* 13 n-hallway    */ { E, E, E, E, E, E, E, E },
-/* 14 sauna        */ { SP, E, E, E, E, E, E, E },
-/* 15 end-ns       */ { E, E, E, E, E, E, E, E },
-/* 16 weight-room  */ { OBJ_WEIGHT, OBJ_LIFE, E, E, E, E, E, E },
-/* 17 maze-button  */ { E, E, E, E, E, E, E, E },
-/* 18 maze         */ { E, E, E, E, E, E, E, E },
-/* 19 thirsty-maze */ { OBJ_RMS, OBJ_FLOPPY, E, E, E, E, E, E },
-/* 20 maze         */ { E, E, E, E, E, E, E, E },
-/* 21 maze         */ { E, E, E, E, E, E, E, E },
-/* 22 maze-cab     */ { E, E, E, E, E, E, E, E },
-/* 23 reception    */ { E, E, E, E, E, E, E, E },
-/* 24 health-front */ { E, E, E, E, E, E, E, E },
-/* 25 lakefront-n  */ { E, E, E, E, E, E, E, E },
-/* 26 lakefront-s  */ { E, E, E, E, E, E, E, E },
-/* 27 hidden-area  */ { OBJ_EMERALD, E, E, E, E, E, E, E },
-/* 28 cave-entr    */ { E, E, E, E, E, E, E, E },
-/* 29 misty-room   */ { OBJ_GOLD, E, E, E, E, E, E, E },
-/* 30 cave-ew      */ { E, E, E, E, E, E, E, E },
-/* 31 nsw-junct    */ { E, E, E, E, E, E, E, E },
-/* 32 n-cave-pass  */ { E, E, E, E, E, E, E, E },
-/* 33 s-cave-pass  */ { E, E, E, E, E, E, E, E },
-/* 34 bedroom      */ { E, E, E, E, E, E, E, E },
-/* 35 bathroom     */ { E, E, E, E, E, E, E, E },
-/* 36 urinal       */ { E, E, E, E, E, E, E, E },
-/* 37 ne-cave      */ { E, E, E, E, E, E, E, E },
-/* 38 nesw-ew-jnct */ { E, E, E, E, E, E, E, E },
-/* 39 sw-cave      */ { E, E, E, E, E, E, E, E },
-/* 40 e-cave       */ { E, E, E, E, E, E, E, E },
-/* 41 w-cave       */ { E, E, E, E, E, E, E, E },
-/* 42 horseshoe    */ { E, E, E, E, E, E, E, E },
-/* 43 empty-room   */ { E, E, E, E, E, E, E, E },
-/* 44 blue-room    */ { E, E, E, E, E, E, E, E },
-/* 45 yellow-room  */ { E, E, E, E, E, E, E, E },
-/* 46 red-room     */ { OBJ_TOWEL, SP, E, E, E, E, E, E },
-/* 47 long-ns      */ { E, E, E, E, E, E, E, E },
-/* 48 3-4-north    */ { E, E, E, E, E, E, E, E },
-/* 49 n-long-hall  */ { E, E, E, E, E, E, E, E },
-/* 50 3-4-south    */ { E, E, E, E, E, E, E, E },
-/* 51 s-long-hall  */ { E, E, E, E, E, E, E, E },
-/* 52 stair-land   */ { POBJ_BOX, E, E, E, E, E, E, E },
-/* 53 ud-staircase */ { E, E, E, E, E, E, E, E },
-/* 54 top-stair    */ { E, E, E, E, E, E, E, E },
-/* 55 ne-crawlway  */ { E, E, E, E, E, E, E, E },
-/* 56 small-crawl  */ { OBJ_AXE, E, E, E, E, E, E, E },
-/* 57 gamma        */ { E, E, E, E, E, E, E, E },
-/* 58 post-office  */ { E, E, E, E, E, E, E, E },
-/* 59 main-maple   */ { E, E, E, E, E, E, E, E },
-/* 60 main-oak     */ { E, E, E, E, E, E, E, E },
-/* 61 main-vt      */ { E, E, E, E, E, E, E, E },
-/* 62 main-syc     */ { E, E, E, E, E, E, E, E },
-/* 63 1st-maple    */ { E, E, E, E, E, E, E, E },
-/* 64 1st-oak      */ { E, E, E, E, E, E, E, E },
-/* 65 1st-vt       */ { E, E, E, E, E, E, E, E },
-/* 66 1st-syc      */ { E, E, E, E, E, E, E, E },
-/* 67 2nd-maple    */ { E, E, E, E, E, E, E, E },
-/* 68 2nd-oak      */ { E, E, E, E, E, E, E, E },
-/* 69 2nd-vt       */ { E, E, E, E, E, E, E, E },
-/* 70 2nd-syc      */ { E, E, E, E, E, E, E, E },
-/* 71 3rd-maple    */ { E, E, E, E, E, E, E, E },
-/* 72 3rd-oak      */ { E, E, E, E, E, E, E, E },
-/* 73 3rd-vt       */ { E, E, E, E, E, E, E, E },
-/* 74 3rd-syc      */ { E, E, E, E, E, E, E, E },
-/* 75 4th-maple    */ { E, E, E, E, E, E, E, E },
-/* 76 4th-oak      */ { E, E, E, E, E, E, E, E },
-/* 77 4th-vt       */ { SP, E, E, E, E, E, E, E },
-/* 78 4th-syc      */ { E, E, E, E, E, E, E, E },
-/* 79 5th-maple    */ { E, E, E, E, E, E, E, E },
-/* 80 5th-oak      */ { OBJ_COINS, E, E, E, E, E, E, E },
-/* 81 5th-vt       */ { E, E, E, E, E, E, E, E },
-/* 82 5th-syc      */ { POBJ_BUS, E, E, E, E, E, E, E },
-/* 83 museum-entr  */ { E, E, E, E, E, E, E, E },
-/* 84 museum-lobby */ { OBJ_BONE, E, E, E, E, E, E, E },
-/* 85 geo-display  */ { E, E, E, E, E, E, E, E },
-/* 86 marine-life  */ { OBJ_JAR, SP, OBJ_RUBY, E, E, E, E, E },
-/* 87 maintenance  */ { OBJ_NITRIC, E, E, E, E, E, E, E },
-/* 88 classroom    */ { OBJ_GLYCERINE, E, E, E, E, E, E, E },
-/* 89 vt-station   */ { E, E, E, E, E, E, E, E },
-/* 90 museum-stat  */ { E, E, E, E, E, E, E, E },
-/* 91 ns-tunnel    */ { E, E, E, E, E, E, E, E },
-/* 92 n-ns-tunnel  */ { E, E, E, E, E, E, E, E },
-/* 93 top-sub-stair*/ { E, E, E, E, E, E, E, E },
-/* 94 bot-sub-stair*/ { OBJ_AMETHYST, E, E, E, E, E, E, E },
-/* 95 endgame-comp */ { E, E, E, E, E, E, E, E },
-/* 96 eg-ns-hall   */ { E, E, E, E, E, E, E, E },
-/* 97 question-1   */ { SP, E, E, E, E, E, E, E },
-/* 98 eg-ns-hall   */ { E, E, E, E, E, E, E, E },
-/* 99 question-2   */ { SP, E, E, E, E, E, E, E },
-/*100 eg-ns-hall   */ { E, E, E, E, E, E, E, E },
-/*101 question-3   */ { SP, E, E, E, E, E, E, E },
-/*102 eg-treasure  */ { E, E, E, E, E, E, E, E },
-/*103 winners-room */ { OBJ_MONA, E, E, E, E, E, E, E },
-/*104 pc-area      */ { E, E, E, E, E, E, E, E }
-};
+#undef S
 #undef E
 #undef SP
 
-/* ============================================================
- * DIGGABLE OBJECTS: what appears when you dig in each room (-1=none)
- * Only rooms 3 (cpu) and 41 (platinum) have diggable objects.
- * ============================================================ */
-const int8_t diggable[NUM_ROOMS] = {
-/*  0 */ -1, -1, -1,
-/*  3 */ OBJ_CPU,
-/*  4 */ -1, -1, -1, -1, -1, -1, -1,
-/* 11 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 21 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 31 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 41 */ OBJ_PLATINUM,
-/* 42 */ -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 51 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 61 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 71 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 81 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/* 91 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-/*101 */ -1, -1, -1, -1
+/*
+ * room_short_name - derive unix short name from rooms[room].name.
+ *
+ * Rule: lowercase all chars; ' ' and '/' become '-'.
+ */
+void room_short_name(int room, char *buf, int buflen)
+{
+	const char *src = rooms[room].name;
+	int i = 0;
+
+	while (*src && i < buflen - 1) {
+		char c = *src++;
+
+		if (c == ' ' || c == '/')
+			buf[i++] = '-';
+		else
+			buf[i++] = (char)tolower((unsigned char)c);
+	}
+	buf[i] = '\0';
+}
+
+/*
+ * objs[] - one entry per regular (takeable) object, index 0..NUM_OBJS-1.
+ *
+ * Field order: stem, inv_msg, room_msg, phys_desc, weight, pts
+ *
+ * room_msg = NULL means derive at runtime:
+ *   "There is " + tolower(inv_msg[0]) + inv_msg[1:] + " here."
+ * This applies to the 10 objects where inv_msg lowercased yields the
+ * correct room description.  The remaining 18 differ (e.g. the room
+ * description adds adjectives like "shimmering" or "jewel-encrusted"
+ * that are absent from the short inventory name) and need explicit text.
+ */
+const struct obj_def objs[NUM_OBJS] = {
+
+/* OBJ_SHOVEL */
+{
+	"shovel",
+	"A shovel",
+	"\r19shovel here.",
+	"It is a normal shovel with a price tag attached that says $19.99.",
+	2,
+	0
+},
+
+/* OBJ_LAMP */
+{
+	"lamp",
+	"A lamp",
+	"\r19lamp nearby.",
+	"The lamp is hand-crafted by Geppetto.",
+	1,
+	0
+},
+
+/* OBJ_CPU */
+{
+	"cpu",
+	"A computer board",
+	"\r19CPU card here.",
+	"The CPU board has a VAX chip on it.  It seems to have\n2 Megabytes of RAM onboard.",
+	1,
+	0
+},
+
+/* OBJ_FOOD */
+{
+	"food",
+	"Some food",
+	"\r01some food here.",
+	"It looks like some kind of meat.  Smells pretty bad.",
+	1,
+	0
+},
+
+/* OBJ_KEY */
+{
+	"key",
+	"A brass key",
+	"\r19shiny brass key here.",
+	NULL,
+	1,
+	0
+},
+
+/* OBJ_PAPER */
+{
+	"paper",
+	"A slip of paper",
+	"\r19slip of paper here.",
+	"The paper says: Don't forget to type 'help' for help.  Also, remember\nthis word: 'worms'",
+	0,
+	0
+},
+
+/* OBJ_RMS */
+{
+	"rms",
+	"An RMS statuette",
+	"\r19wax statuette of Richard Stallman here.",
+	"The statuette is of the likeness of Richard Stallman, the author of the\nfamous EMACS editor.  You notice that he is not wearing any shoes.",
+	2,
+	0
+},
+
+/* OBJ_DIAMOND */
+{
+	"diamond",
+	"A diamond",
+	"\r19shimmering diamond here.",
+	NULL,
+	2,
+	10
+},
+
+/* OBJ_WEIGHT */
+{
+	"weight",
+	"A weight",
+	"\r1910 pound weight here.",
+	"You observe th\r02weight is heavy.",
+	10,
+	0
+},
+
+/* OBJ_LIFE */
+{
+	"preserver",
+	"A life preserver",
+	"\r19life preserver here.",
+	"It says S. S. Minnow.",
+	3,
+	0
+},
+
+/* OBJ_EMERALD */
+{
+	"bracelet",
+	"A bracelet",
+	"\r01an emerald bracelet here.",
+	NULL,
+	1,
+	10
+},
+
+/* OBJ_GOLD */
+{
+	"gold",
+	"A gold bar",
+	"\r19gold bar here.",
+	NULL,
+	1,
+	10
+},
+
+/* OBJ_PLATINUM */
+{
+	"platinum",
+	"A platinum bar",
+	"\r19platinum bar here.",
+	NULL,
+	1,
+	10
+},
+
+/* OBJ_TOWEL */
+{
+	"towel",
+	"A beach towel",
+	"\r19beach towel on the ground here.",
+	"It has a picture of snoopy on it.",
+	0,
+	0
+},
+
+/* OBJ_AXE */
+{
+	"axe",
+	"An axe",
+	"\r01an axe here.",
+	NULL,
+	1,
+	0
+},
+
+/* OBJ_SILVER */
+{
+	"silver",
+	"A silver bar",
+	"\r19silver bar here.",
+	NULL,
+	1,
+	10
+},
+
+/* OBJ_LICENSE */
+{
+	"license",
+	"A license",
+	"\r19bus driver's license here.",
+	"It has your picture on it!",
+	0,
+	0
+},
+
+/* OBJ_COINS */
+{
+	"coins",
+	"Some valuable coins",
+	"\r06some valuable coins here.",
+	"They are old coins from the 19th century.",
+	1,
+	10
+},
+
+/* OBJ_EGG */
+{
+	"egg",
+	"A valuable egg",
+	"\r19jewel-encrusted egg here.",
+	"It is a valuable Fabrege egg.",
+	1,
+	10
+},
+
+/* OBJ_JAR */
+{
+	"jar",
+	"A glass jar",
+	"\r19glass jar here.",
+	"It is a plain glass jar.",
+	1,
+	0
+},
+
+/* OBJ_BONE */
+{
+	"bone",
+	"A bone",
+	"\r19dinosaur bone here.",
+	NULL,
+	1,
+	0
+},
+
+/* OBJ_NITRIC */
+{
+	"nitric",
+	"Some nitric acid",
+	"\r19packet of nitric acid here.",
+	NULL,
+	0,
+	0
+},
+
+/* OBJ_GLYCERINE */
+{
+	"glycerine",
+	"Some glycerine",
+	"\r19packet of glycerine here.",
+	NULL,
+	0,
+	0
+},
+
+/* OBJ_RUBY */
+{
+	"ruby",
+	"A ruby",
+	"\r19valuable ruby here.",
+	NULL,
+	2,
+	10
+},
+
+/* OBJ_AMETHYST */
+{
+	"amethyst",
+	"An amethyst",
+	"\r19valuable amethyst here.",
+	NULL,
+	2,
+	10
+},
+
+/* OBJ_MONA */
+{
+	"mona",
+	"The Mona Lisa",
+	"The Mona Lisa is here.",
+	NULL,
+	1,
+	10
+},
+
+/* OBJ_BILL */
+{
+	"bill",
+	"A $100 bill",
+	"\r19100 dollar bill here.",
+	NULL,
+	0,
+	10
+},
+
+/* OBJ_FLOPPY */
+{
+	"floppy",
+	"A floppy disk",
+	"\r19floppy disk here.",
+	NULL,
+	0,
+	0
+}
+
 };
 
-/* ============================================================
- * ENDGAME TRIVIA QUESTIONS
- * Each entry: question string + up to 3 accepted answers (NULL-term)
- * ============================================================ */
+/*
+ * obj_file_name - write "{stem}.o" for object obj into buf.
+ */
+void obj_file_name(int obj, char *buf, int buflen)
+{
+	const char *stem = objs[obj].stem;
+	int i = 0;
+
+	if (buflen < 3) {
+		if (buflen > 0)
+			buf[0] = '\0';
+		return;
+	}
+	while (*stem && i < buflen - 3)
+		buf[i++] = *stem++;
+	buf[i++] = '.';
+	buf[i++] = 'o';
+	buf[i]   = '\0';
+}
+
+/*
+ * pobjs[] - one entry per permanent object, index by abs(pobj_id).
+ * Index 0 is unused; index 1 = POBJ_BOULDER, etc.
+ *
+ * Field order: room_msg, exam_desc
+ * NULL room_msg means no room message (silent).
+ * NULL exam_desc means "I see nothing special about that."
+ */
+const struct pobj_def pobjs[NUM_POBJS] = {
+
+/* 0: unused */
+{
+	NULL,
+	NULL
+},
+
+/* 1: POBJ_BOULDER */
+{
+	"\r19large boulder here.",
+	"It is just a boulder.  It cannot be moved."
+},
+
+/* 2: POBJ_TREE */
+{
+	NULL,
+	"They are palm trees with a bountiful supply of coconuts in them."
+},
+
+/* 3: POBJ_BEAR */
+{
+	"\r19ferocious bear here!",
+	"It looks like a grizzly to me."
+},
+
+/* 4: POBJ_BIN */
+{
+	NULL,
+	"All of the bins are empty.  Looking closely you can see that there\nare names written \r02bottom of each bin, but most of them are\nfaded away so that you cannot read them.  You can only make out three\nnames:\n\a9\a4Jeffrey Collier\n\a9\a4Robert Toukmond\n\a9\a4Thomas Stock\n"},
+
+/* 5: POBJ_COMPUTER */
+{
+	NULL,
+	NULL
+},
+
+/* 6: POBJ_PROTOPLASM */
+{
+	"\r19worthless pile of protoplasm here.",
+	"It is just a garbled mess."
+},
+
+/* 7: POBJ_DIAL */
+{
+	NULL,
+	"The dial points to a temperature scale which has long since faded away."
+},
+
+/* 8: POBJ_BUTTON */
+{
+	NULL,
+	NULL
+},
+
+/* 9: POBJ_CHUTE */
+{
+	NULL,
+	NULL
+},
+
+/* 10: POBJ_PAINTING */
+{
+	NULL,
+	"It is a velvet painting of Elvis Presley.  It seems to be nailed to the\n"
+	"wall, and you cannot move it."
+},
+
+/* 11: POBJ_BED */
+{
+	NULL,
+	"It is a queen sized bed, with a very firm mattress."
+},
+
+/* 12: POBJ_URINAL */
+{
+	NULL,
+	"The urinal is very clean compared with everything else \r03cave.  There\nisn't even any rust.  Upon close examination you realize th\r02drain at the\nbottom is missing, and there is just a large hole leading down the\npipes into nowhere.  The hole is too small for a person to fit in.  The\nflush handle is so clean that you can see your reflection in it."},
+
+/* 13: POBJ_URINE */
+{
+	NULL,
+	NULL
+},
+
+/* 14: POBJ_PIPES */
+{
+	NULL,
+	NULL
+},
+
+/* 15: POBJ_BOX */
+{
+	"\r19box with a slit in it, bolted\r04wall here.",
+	"The box has a slit \r03top of it, and on it, in sloppy handwriting, is\nwritten: 'For key upgrade, put key in here.'"},
+
+/* 16: POBJ_CABLE */
+{
+	NULL,
+	NULL
+},
+
+/* 17: POBJ_MAIL */
+{
+	NULL,
+	"It says 'express mail' on it."
+},
+
+/* 18: POBJ_BUS */
+{
+	"\r19bus here.",
+	"It is a 35 passenger bus with the company name 'mobytours' on it."
+},
+
+/* 19: POBJ_GATE */
+{
+	NULL,
+	"It is a large metal gate that is too big to climb over."
+},
+
+/* 20: POBJ_CLIFF */
+{
+	NULL,
+	"It is a HIGH cliff."
+},
+
+/* 21: POBJ_DINOSAUR */
+{
+	NULL,
+	"Unfortunately you do not know enough about dinosaurs to tell very much about\n"
+	"it.  It is very big, though."
+},
+
+/* 22: POBJ_FISH */
+{
+	NULL,
+	"The fish look like they were once quite beautiful."
+},
+
+/* 23: POBJ_TANKS */
+{
+	NULL,
+	NULL
+},
+
+/* 24: POBJ_SWITCH */
+{
+	NULL,
+	NULL
+},
+
+/* 25: POBJ_BLACKBOARD */
+{
+	NULL,
+	NULL
+},
+
+/* 26: POBJ_DISPOSAL */
+{
+	NULL,
+	NULL
+},
+
+/* 27: POBJ_LADDER */
+{
+	NULL,
+	"It is a normal ladder that is permanently attached\r04hole."},
+
+/* 28: POBJ_TRAIN */
+{
+	NULL,
+	"It is a passenger train that is ready to go."
+},
+
+/* 29: POBJ_PC */
+{
+	NULL,
+	"It is a personal computer that has only one floppy disk drive."
+},
+
+/* 30: POBJ_COCONUT */
+{
+	NULL,
+	NULL
+},
+
+/* 31: unused */
+{
+	NULL,
+	NULL
+},
+
+/* 32: POBJ_LAKE */
+{
+	NULL,
+	NULL
+}
+
+};
+
+/*
+ * obj_name_table - word -> object id lookup.
+ * Terminated by a NULL word entry.
+ */
+const struct obj_name_entry obj_name_table[] = {
+	{ "shovel",     OBJ_SHOVEL     },
+	{ "lamp",       OBJ_LAMP       },
+	{ "cpu",        OBJ_CPU        },
+	{ "board",      OBJ_CPU        },
+	{ "card",       OBJ_CPU        },
+	{ "chip",       OBJ_CPU        },
+	{ "food",       OBJ_FOOD       },
+	{ "key",        OBJ_KEY        },
+	{ "paper",      OBJ_PAPER      },
+	{ "slip",       OBJ_PAPER      },
+	{ "rms",        OBJ_RMS        },
+	{ "statue",     OBJ_RMS        },
+	{ "statuette",  OBJ_RMS        },
+	{ "stallman",   OBJ_RMS        },
+	{ "diamond",    OBJ_DIAMOND    },
+	{ "weight",     OBJ_WEIGHT     },
+	{ "life",       OBJ_LIFE       },
+	{ "preserver",  OBJ_LIFE       },
+	{ "bracelet",   OBJ_EMERALD    },
+	{ "emerald",    OBJ_EMERALD    },
+	{ "gold",       OBJ_GOLD       },
+	{ "platinum",   OBJ_PLATINUM   },
+	{ "towel",      OBJ_TOWEL      },
+	{ "beach",      OBJ_TOWEL      },
+	{ "axe",        OBJ_AXE        },
+	{ "silver",     OBJ_SILVER     },
+	{ "license",    OBJ_LICENSE    },
+	{ "coins",      OBJ_COINS      },
+	{ "egg",        OBJ_EGG        },
+	{ "jar",        OBJ_JAR        },
+	{ "bone",       OBJ_BONE       },
+	{ "acid",       OBJ_NITRIC     },
+	{ "nitric",     OBJ_NITRIC     },
+	{ "glycerine",  OBJ_GLYCERINE  },
+	{ "ruby",       OBJ_RUBY       },
+	{ "amethyst",   OBJ_AMETHYST   },
+	{ "mona",       OBJ_MONA       },
+	{ "bill",       OBJ_BILL       },
+	{ "floppy",     OBJ_FLOPPY     },
+	{ "disk",       OBJ_FLOPPY     },
+	{ "boulder",    POBJ_BOULDER   },
+	{ "tree",       POBJ_TREE      },
+	{ "trees",      POBJ_TREE      },
+	{ "palm",       POBJ_TREE      },
+	{ "bear",       POBJ_BEAR      },
+	{ "bin",        POBJ_BIN       },
+	{ "bins",       POBJ_BIN       },
+	{ "cabinet",    POBJ_COMPUTER  },
+	{ "computer",   POBJ_COMPUTER  },
+	{ "vax",        POBJ_COMPUTER  },
+	{ "ibm",        POBJ_COMPUTER  },
+	{ "protoplasm", POBJ_PROTOPLASM },
+	{ "dial",       POBJ_DIAL      },
+	{ "button",     POBJ_BUTTON    },
+	{ "chute",      POBJ_CHUTE     },
+	{ "painting",   POBJ_PAINTING  },
+	{ "bed",        POBJ_BED       },
+	{ "urinal",     POBJ_URINAL    },
+	{ "urine",      POBJ_URINE     },
+	{ "pipes",      POBJ_PIPES     },
+	{ "pipe",       POBJ_PIPES     },
+	{ "box",        POBJ_BOX       },
+	{ "slit",       POBJ_BOX       },
+	{ "cable",      POBJ_CABLE     },
+	{ "ethernet",   POBJ_CABLE     },
+	{ "mail",       POBJ_MAIL      },
+	{ "drop",       POBJ_MAIL      },
+	{ "bus",        POBJ_BUS       },
+	{ "gate",       POBJ_GATE      },
+	{ "cliff",      POBJ_CLIFF     },
+	{ "skeleton",   POBJ_DINOSAUR  },
+	{ "dinosaur",   POBJ_DINOSAUR  },
+	{ "fish",       POBJ_FISH      },
+	{ "tanks",      POBJ_TANKS     },
+	{ "tank",       POBJ_TANKS     },
+	{ "switch",     POBJ_SWITCH    },
+	{ "blackboard", POBJ_BLACKBOARD },
+	{ "disposal",   POBJ_DISPOSAL  },
+	{ "garbage",    POBJ_DISPOSAL  },
+	{ "ladder",     POBJ_LADDER    },
+	{ "subway",     POBJ_TRAIN     },
+	{ "train",      POBJ_TRAIN     },
+	{ "pc",         POBJ_PC        },
+	{ "drive",      POBJ_PC        },
+	{ "coconut",    POBJ_COCONUT   },
+	{ "coconuts",   POBJ_COCONUT   },
+	{ "lake",       POBJ_LAKE      },
+	{ "water",      POBJ_LAKE      },
+	{ NULL,         0              }
+};
+
+const int obj_name_table_size = 84;
+
+const char *ignore_words[] = { "the", "to", "at", NULL };
+const int ignore_words_size = 3;
+
 const struct eg_question endgame_questions[NUM_EG_QUESTIONS] = {
-    { "What is your password on the machine called 'pokey'?",
-      { "robert", NULL, NULL } },
-    /* Note: answer[0] is replaced at runtime with whatever the player
-       typed as their ftp anonymous password */
-    { "What password did you use during anonymous ftp to gamma?",
-      { "foo", NULL, NULL } },
-    { "Excluding the endgame, how many places are there where you can put\n"
-      "treasures for points?",
-      { "4", "four", NULL } },
-    { "What is your login name on the 'endgame' machine?",
-      { "toukmond", NULL, NULL } },
-    { "What is the nearest whole dollar to the price of the shovel?",
-      { "20", "twenty", NULL } },
-    { "What is the name of the bus company serving the town?",
-      { "mobytours", NULL, NULL } },
-    { "Give either of the two last names in the mailroom, other than your own.",
-      { "collier", "stock", NULL } },
-    { "What cartoon character is on the towel?",
-      { "snoopy", NULL, NULL } },
-    { "What is the last name of the author of EMACS?",
-      { "stallman", NULL, NULL } },
-    { "How many megabytes of memory is on the CPU board for the Vax?",
-      { "2", NULL, NULL } },
-    { "Which street in town is named after a U.S. state?",
-      { "vermont", NULL, NULL } },
-    { "How many pounds did the weight weigh?",
-      { "ten", "10", NULL } },
-    { "Name the STREET which runs right over the subway stop.",
-      { "fourth", "4", "4th" } },
-    { "How many corners are there in town (excluding the one with the Post Office)?",
-      { "24", "twentyfour", "twenty-four" } },
-    { "What type of bear was hiding your key?",
-      { "grizzly", NULL, NULL } },
-    { "Name either of the two objects you found by digging.",
-      { "cpu", "card", "vax" } },
-    { "What network protocol is used between pokey and gamma?",
-      { "tcp/ip", "ip", "tcp" } }
+	{
+	"What is your password on the machine called 'pokey'?",
+		{ "robert", NULL, NULL }
+	},
+	/*
+	 * answer[0] is replaced at runtime with the ftp anonymous password
+	 * the player typed.
+	 */
+	{
+	"What password did you use during anonymous ftp to gamma?",
+		{ NULL, NULL, NULL }
+	},
+	{
+	"Excluding the endgame, how many places are there where you can put\ntreasures for points?",
+		{ "4", "four", NULL }
+	},
+	{
+	"What is your login name on the 'endgame' machine?",
+		{ "toukmond", NULL, NULL }
+	},
+	{
+	"What is the nearest whole dollar\r04price of the shovel?",
+		{ "20", "twenty", NULL }
+	},
+	{
+	"What is the name of the bus company serving the town?",
+		{ "mobytours", NULL, NULL }
+	},
+	{
+	"Give either of the two last names \r03mailroom, other than your own.",
+		{ "collier", "stock", NULL }
+	},
+	{
+	"What cartoon character is on the towel?",
+		{ "snoopy", NULL, NULL }
+	},
+	{
+	"What is the last name of the author of EMACS?",
+		{ "stallman", NULL, NULL }
+	},
+	{
+	"How many megabytes of memory is on the CPU board for the Vax?",
+		{ "2", NULL, NULL }
+	},
+	{
+	"Which street in town is named after a U.S. state?",
+		{ "vermont", NULL, NULL }
+	},
+	{
+	"How many pounds did the weight weigh?",
+		{ "ten", "10", NULL }
+	},
+	{
+	"Name the STREET which runs right over the subway stop.",
+		{ "fourth", "4", "4th" }
+	},
+	{
+	"How many corners are there in town (excluding the one with the Post Office)?",
+		{ "24", "twentyfour", "twenty-four" }
+	},
+	{
+	"What type of bear was hiding your key?",
+		{ "grizzly", NULL, NULL }
+	},
+	{
+	"Name either of the two objects you found by digging.",
+		{ "cpu", "card", "vax" }
+	},
+	{
+	"What network protocol is used between pokey and gamma?",
+		{ "tcp/ip", "ip", "tcp" }
+	}
 };
 
-/* ============================================================
- * SAUNA LEVEL DESCRIPTIONS (levels 0-4)
- * ============================================================ */
 const char *sauna_desc[5] = {
-    "It is normal room temperature in here.",
-    "It is luke warm in here.",
-    "It is comfortably hot in here.",
-    "It is refreshingly hot in here.",
-    "You are dead now."
+	"It is normal room temperature in here.",
+	"It is luke warm in here.",
+	"It is comfortably hot in here.",
+	"It is refreshingly hot in here.",
+	"\r00dead now."
 };

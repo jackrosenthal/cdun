@@ -80,35 +80,12 @@ static void v_inventory(struct game_state *s, int8_t obj, char **toks)
 
 static void v_score(struct game_state *s, int8_t obj, char **toks)
 {
-    /* Score display is shared with dun_die; delegate to dun_score_print */
-    char buf[8];
-    int i, n, total;
     (void)obj;
     (void)toks;
-    if (!s->endgame_active) {
-        total = dun_reg_score(s);
-        dun_print("You have scored ");
-    } else {
-        total = dun_endgame_score(s);
-        dun_print("You have scored ");
-    }
-    /* print integer portably */
-    i = 0; n = total;
-    if (n == 0) { buf[i++] = '0'; }
-    else {
-        while (n > 0) { buf[i++] = (char)('0' + n % 10); n /= 10; }
-        { int a = 0, b = i-1;
-          while (a < b) { char t=buf[a];buf[a]=buf[b];buf[b]=t; a++;b--; } }
-    }
-    buf[i] = '\0';
-    dun_print(buf);
-    if (!s->endgame_active) {
-        dun_println(" out of a possible 90 points.");
-    } else {
-        dun_println(" endgame points out of a possible 110.");
-        if (total == 110)
-            dun_println("\nCongratulations.  You have won.  The wizard password is 'moby'");
-    }
+    if (!s->endgame_active)
+        dun_print_score_total(dun_reg_score(s), FALSE);
+    else
+        dun_print_score_total(dun_endgame_score(s), TRUE);
 }
 
 static void v_help(struct game_state *s, int8_t obj, char **toks)
@@ -123,19 +100,15 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     dun_println("or more clues in here):");
     dun_println("- If you have a key that can open a door, you do not need"
                 " to explicitly");
-    dun_println("  open it.  You may just use 'in' or walk in the direction"
-                " of the door.");
+    dun_println("  open it.  You may just use 'in' or walk \r03direction of the door.");
     dun_newline();
     dun_println("- If you have a lamp, it is always lit.");
     dun_newline();
     dun_println("- You will not get any points until you manage to get"
                 " treasures to a certain");
-    dun_println("  place.  Simply finding the treasures is not good enough."
-                "  There is more");
-    dun_println("  than one way to get a treasure to the special place.  It"
-                " is also");
-    dun_println("  important that the objects get to the special place"
-                " *unharmed* and");
+    dun_println("  place.  Simply finding the treasures is not good enough\r04more");
+    dun_println("  than one way to get a treasure\r04special place.  It is also");
+    dun_println("  important th\r02objects get\r04special place *unharmed* and");
     dun_println("  *untarnished*.  You can tell if you have successfully"
                 " transported the");
     dun_println("  object by looking at your score, as it changes"
@@ -156,18 +129,17 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     dun_newline();
     dun_println("- Directions are: north,south,east,west,northeast,"
                 "southeast,northwest,");
-    dun_println("                  southwest,up,down,in,out.");
+    dun_println("\a9\a3southwest,up,down,in,out.");
     dun_newline();
     dun_println("- These can be abbreviated: n,s,e,w,ne,se,nw,sw,u,d,"
                 "in,out.");
     dun_newline();
-    dun_println("- If you go down a hole in the floor without an aid such"
-                " as a ladder,");
+    dun_println("- If you go down a hole \r03floor without an aid such as a ladder,");
     dun_println("  you probably won't be able to get back up the way you"
                 " came, if at all.");
     dun_newline();
     dun_println("- To run this game in batch mode (no Emacs window), use:");
-    dun_println("     emacs -batch -l dunnet");
+    dun_println("\a2emacs -batch -l dunnet");
     dun_println("NOTE: This game *should* be run in batch mode!");
     dun_newline();
     dun_println("If you have questions or comments, please contact"

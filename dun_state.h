@@ -64,6 +64,7 @@ struct game_state {
     uint8_t  logged_in;         /* 1 if logged into unix */
     uint8_t  uncompressed;      /* 1 if paper.o.Z has been uncompressed */
     uint8_t  wizard;            /* 1 if wizard mode enabled */
+    char     anon_ftp_pw[16];   /* password supplied for anonymous ftp */
     uint16_t unix_verb_sent;    /* bitmask: which unix verbs have been ftp-sent */
 
     /* --- World state flags --- */

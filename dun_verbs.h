@@ -37,6 +37,7 @@ void verb_die    (struct game_state *s, int8_t obj, char **toks);
 /* Score computation helpers (also used by endgame) */
 int dun_reg_score   (const struct game_state *s);
 int dun_endgame_score(const struct game_state *s);
+void dun_print_score_total(int total, int endgame_active);
 
 /* Death handler: print "\n", optionally "You are dead.", score, exit */
 void dun_die(struct game_state *s, const char *murderer);

@@ -1,26 +1,10 @@
 /*
- * dun_str_conio.c - Console I/O via conio (cc65 targets)
+ * ports/cc65/console.c - Console I/O via conio (cc65 targets)
  */
 
 #include <conio.h>
 #include "dun_types.h"
 #include "dun_str.h"
-
-void dun_print(const char *s)
-{
-    cputs(s);
-}
-
-void dun_println(const char *s)
-{
-    cputs(s);
-    cputc('\n');
-}
-
-void dun_newline(void)
-{
-    cputc('\n');
-}
 
 void dun_print_char(char c)
 {

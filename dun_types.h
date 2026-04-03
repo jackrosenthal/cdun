@@ -18,7 +18,7 @@ typedef unsigned long  uint32_t;
 #define NUM_ROOMS        105
 #define NUM_DIRS         12
 #define NUM_OBJS         28   /* regular (takeable) objects 0-27 */
-#define MAX_OBJS_PER_ROOM 8   /* max objects in one room at once */
+#define MAX_OBJS_PER_ROOM 11  /* endgame treasure room must hold bill + 9 treasures + Mona Lisa */
 #define MAX_INV          16   /* max inventory slots */
 #define MAX_JAR           8   /* max items in jar */
 #define INPUT_BUF        128  /* input line buffer */

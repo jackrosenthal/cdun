@@ -11,6 +11,7 @@
 #include "dun_obj.h"
 #include "dun_verbs.h"
 #include "dun_unix.h"
+#include "dun_wizard.h"
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                            */
@@ -84,8 +85,11 @@ static void print_lower(const char *s)
 /* Return unix filename for object (matching original dun-objfiles range) */
 static const char *get_obj_unix_file(int obj)
 {
-    if (obj >= 0 && obj < UNIX_OBJFILES_MAX)
-        return obj_file[obj];
+    static char buf[32];
+    if (obj >= 0 && obj < UNIX_OBJFILES_MAX) {
+        obj_file_name(obj, buf, sizeof(buf));
+        return buf;
+    }
     return "nil";
 }
 
@@ -104,32 +108,25 @@ static void set_cdpath(struct game_state *s, const char *path)
 
 static void ls_root(void)
 {
-    dun_println("total 4\n"
-                "drwxr-xr-x  3 root     staff           512 Jan 1 1970 .\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 ..\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 usr\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 rooms");
+    dun_println("total 4\n\r25.\n\r24..\n\r24usr\n\r24rooms");
 }
 
 static void ls_usr(void)
 {
-    dun_println("total 4\n"
-                "drwxr-xr-x  3 root     staff           512 Jan 1 1970 .\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 ..\n"
-                "drwxr-xr-x  3 toukmond restricted      512 Jan 1 1970 toukmond");
+    dun_println("total 4\n\r25.\n\r24..\n\r16toukmond restricted\a3512 \r13toukmond");
 }
 
 static void ls_rooms(const struct game_state *s)
 {
     int i;
-    dun_println("total 16\n"
-                "drwxr-xr-x  3 root     staff           512 Jan 1 1970 .\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 ..");
+    dun_println("total 16\n\r25.\n\r24..");
     /* Original prepends new rooms, so list is most-recent-first; match by reversing */
     for (i = (int)s->visit_count - 1; i >= 0; i--) {
         int r = (int)s->visit_order[i];
-        dun_print("drwxr-xr-x  3 root     staff           512 Jan 1 1970 ");
-        dun_println(room_short[r]);
+        char sname[32];
+        room_short_name(r, sname, sizeof(sname));
+        dun_print("\r25");
+        dun_println(sname);
     }
 }
 
@@ -137,15 +134,12 @@ static void ls_room(const struct game_state *s, int cdroom)
 {
     int i;
     int8_t obj;
-    dun_println("total 4\n"
-                "drwxr-xr-x  3 root     staff           512 Jan 1 1970 .\n"
-                "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 ..\n"
-                "-rwxr-xr-x  3 root     staff          2048 Jan 1 1970 description");
+    dun_println("total 4\n\r25.\n\r24..\n\r153 \r112048 \r13description");
     for (i = 0; i < MAX_OBJS_PER_ROOM; i++) {
         obj = s->room_obj[cdroom][i];
         if (obj == OBJ_EMPTY) break;
         if (obj >= 0 && obj != (int8_t)OBJ_SPECIAL) {
-            dun_print("-rwxr-xr-x  1 toukmond restricted        0 Jan 1 1970 ");
+            dun_print("\r26");
             dun_println(get_obj_unix_file((int)obj));
         }
     }
@@ -155,23 +149,21 @@ static void ls_inven(const struct game_state *s)
 {
     int i;
     int8_t obj;
-    dun_print("total 467\n"
-              "drwxr-xr-x  3 toukmond restricted      512 Jan 1 1970 .\n"
-              "drwxr-xr-x  3 root     staff          2048 Jan 1 1970 ..");
+    dun_print("total 467\n\r16toukmond restricted\a3512 \r13.\n\r24..");
     for (i = 0; i < NUM_UNIX_VERBS; i++) {
         if (!UVERB_SENT(s, i)) {
-            dun_print("\n-rwxr-xr-x  1 toukmond restricted    10423 Jan 1 1970 ");
+            dun_print("\n\r151 toukmond restricted\a110423 \r13");
             dun_print(unix_verb_names[i]);
         }
     }
     dun_print("\n");
     if (!s->uncompressed) {
-        dun_println("-rwxr-xr-x  1 toukmond restricted        0 Jan 1 1970 paper.o.Z");
+        dun_println("\r26paper.o.Z");
     }
     for (i = 0; i < MAX_INV; i++) {
         obj = s->inventory[i];
         if (obj == OBJ_EMPTY) continue;
-        dun_print("-rwxr-xr-x  1 toukmond restricted        0 Jan 1 1970 ");
+        dun_print("\r26");
         dun_println(get_obj_unix_file((int)obj));
     }
 }
@@ -251,7 +243,9 @@ static int cd_one(struct game_state *s, const char *pe)
 
     if (cdroom == -2) {
         for (i = 0; i < NUM_ROOMS; i++) {
-            if (s->visited[i] && strcmp(room_short[i], pe) == 0) {
+            char sname[32];
+            room_short_name(i, sname, sizeof(sname));
+            if (s->visited[i] && strcmp(sname, pe) == 0) {
                 s->cdroom = (int8_t)i;
                 /* path set by caller via fix_rooms_path after do_cd */
                 return 0;
@@ -309,9 +303,10 @@ static void fix_rooms_path(struct game_state *s)
     int cdroom = (int)(int8_t)s->cdroom;
     if (cdroom > 0) {
         static char newpath[MAX_CDPATH];
-        const char *sname = room_short[cdroom];
+        char sname[32];
         int i = 0;
         const char *pre = "/rooms/";
+        room_short_name(cdroom, sname, sizeof(sname));
         while (pre[i] && i < MAX_CDPATH - 1) {
             newpath[i] = pre[i];
             i++;
@@ -359,7 +354,7 @@ static void ftp_send(struct game_state *s, const char *args)
     /* Check object files (original range: 0-24) */
     foo = FALSE;
     for (counter = 0; counter < UNIX_OBJFILES_MAX; counter++) {
-        if (strcmp(args, obj_file[counter]) == 0) {
+        if (strcmp(args, get_obj_unix_file(counter)) == 0) {
             if (!obj_in_inv(s, (int8_t)counter)) {
                 dun_println("No such file.");
                 foo = TRUE;
@@ -368,7 +363,7 @@ static void ftp_send(struct game_state *s, const char *args)
                 dun_print("Sending ");
                 dun_print(ftpname);
                 dun_print(" file for ");
-                print_lower(obj_inv_msg[counter]);
+                print_lower(objs[counter].inv_msg);
                 dun_println(", (0 bytes)");
                 if (s->ftp_type != FTPTYPE_BINARY) {
                     /* ASCII transfer: place protoplasm in receiving room */
@@ -433,8 +428,7 @@ static void ftp_shell(struct game_state *s)
                    strcmp(toks[0], "put") == 0) {
             ftp_send(s, toks[1]);
         } else if (strcmp(toks[0], "help") == 0) {
-            dun_println("Possible commands are:\n"
-                        "send    quit    type   ascii  binary   help");
+            dun_println("Possible commands are:\nsend\a1quit\a1type\a0ascii  binary\a0help");
         } else {
             dun_println("No such command.  Try help.");
         }
@@ -531,6 +525,14 @@ static int ucmd_ftp(struct game_state *s, char **toks)
         dun_println("Password is required.");
         return 0;
     }
+    {
+        int i = 0;
+        while (line[i] && i < (int)sizeof(s->anon_ftp_pw) - 1) {
+            s->anon_ftp_pw[i] = line[i];
+            i++;
+        }
+        s->anon_ftp_pw[i] = '\0';
+    }
 
     dun_println("Guest login okay, user access restrictions apply.");
     ftp_shell(s);
@@ -619,6 +621,7 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
 
     if (strcmp(toks[1], "endgame") == 0) {
         /* Endgame rlogin */
+        dun_print_score_total(dun_reg_score(s), FALSE);
         if (dun_reg_score(s) != 90) {
             dun_println("You have not achieved enough points to connect to endgame.");
             return 0;
@@ -718,7 +721,7 @@ static int ucmd_cat(struct game_state *s, char **toks)
     cdroom = (int)(int8_t)s->cdroom;
 
     if (cdroom > 0 && strcmp(args, "description") == 0) {
-        dun_println(room_full[cdroom]);
+        dun_println(rooms[cdroom].full_desc);
         return 0;
     }
 
@@ -761,29 +764,6 @@ static int ucmd_cat(struct game_state *s, char **toks)
 }
 
 /* ------------------------------------------------------------------ */
-/* Variable assignment (wizard feature)                                 */
-/* ------------------------------------------------------------------ */
-
-static void do_assign(struct game_state *s, const char *line)
-{
-    char *p;
-
-    if (!s->wizard) {
-        dun_print("Enter wizard password: ");
-        p = dun_readline();
-        if (!p)
-            p = "";
-        if (strcmp(p, "moby") != 0) {
-            dun_println("Incorrect.");
-            return;
-        }
-        s->wizard = TRUE;
-    }
-    /* In wizard mode: silently succeed (cannot eval Lisp in C) */
-    (void)line;
-}
-
-/* ------------------------------------------------------------------ */
 /* Login                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -809,7 +789,7 @@ static void dun_login(struct game_state *s)
                 "Our tcp/ip link to gamma is a little flaky, but seems to work.\n"
                 "The current version of ftp can only send files from your home\n"
                 "directory, and deletes them after they are sent!  Be careful.\n\n"
-                "Note: Restricted bourne shell in use.");
+                "Note: Restricted bourne shell in use.\n");
         }
     }
 }
@@ -821,6 +801,9 @@ static void dun_login(struct game_state *s)
 static void unix_shell(struct game_state *s)
 {
     char *buf;
+#ifndef DUN_NO_WIZARD
+    char assign_line[INPUT_BUF];
+#endif
     char **toks;
     int i, found, result;
     const char *verb;
@@ -831,6 +814,10 @@ static void unix_shell(struct game_state *s)
         if (!buf)
             break;
         dun_tolower_str(buf);
+#ifndef DUN_NO_WIZARD
+        strncpy(assign_line, buf, sizeof(assign_line) - 1);
+        assign_line[sizeof(assign_line) - 1] = '\0';
+#endif
         toks = dun_tokenize(buf);
         if (!toks[0]) continue;
 
@@ -850,15 +837,24 @@ static void unix_shell(struct game_state *s)
         if (result != 0) break;  /* exit signal from command */
 
         if (!found) {
-            /* Check if line contains '=' (variable assignment) */
+#ifndef DUN_NO_WIZARD
+            if (dun_try_wizard_assign(s, assign_line))
+                continue;
+#endif
             if (strchr(buf, '=') != NULL) {
-                do_assign(s, buf);
+#ifndef DUN_NO_WIZARD
+                dun_print(assign_line);
+#else
+                dun_print(buf);
+#endif
+                dun_println(": not found.");
             } else {
                 dun_print(verb);
                 dun_println(": not found.");
             }
         }
     }
+    dun_print("\n");
 }
 
 /* ------------------------------------------------------------------ */

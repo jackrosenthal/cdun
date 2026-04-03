@@ -17,6 +17,35 @@
 
 int special_move(struct game_state *s, int from_room, int dir)
 {
+    if (from_room > ROOM_GAMMA && from_room < ROOM_MUSEUM_LOBBY &&
+        (dir == DIR_IN || dir == DIR_OUT)) {
+        if (!obj_in_room(s, from_room, (int8_t)POBJ_BUS)) {
+            dun_println("You can't go that way.");
+            return -1;
+        }
+        if (dir == DIR_IN) {
+            if (s->inbus) {
+                dun_println("You are already in the bus!");
+                return -1;
+            }
+            if (!obj_in_inv(s, OBJ_LICENSE)) {
+                dun_println("You are not licensed for this type of vehicle.");
+                return -1;
+            }
+            dun_println("You board the bus and get in the driver's seat.");
+            s->nomail = TRUE;
+            s->inbus = TRUE;
+            return -2;
+        }
+        if (!s->inbus) {
+            dun_println("You are already off the bus!");
+            return -1;
+        }
+        dun_println("You hop off the bus.");
+        s->inbus = FALSE;
+        return -2;
+    }
+
     switch (from_room) {
 
     case ROOM_BUILDING_FRONT:
@@ -40,8 +69,8 @@ int special_move(struct game_state *s, int from_room, int dir)
         return -1;
 
     case ROOM_OLD_BUILDING:
-        /* Going east (meadow) requires key_level > 0 */
-        if (dir == DIR_EAST) {
+        /* The special north exit leads to the meadow once the key is upgraded. */
+        if (dir == DIR_NORTH) {
             if (obj_in_inv(s, OBJ_KEY) && s->key_level > 0)
                 return ROOM_MEADOW;
             dun_println("You don't have a key that can open this door.");
@@ -68,12 +97,15 @@ int special_move(struct game_state *s, int from_room, int dir)
 
     case ROOM_VERMONT_STATION:
         if (dir == DIR_IN) {
-            if (!s->inbus) {
-                dun_println("You are already in the bus!");
-                return -1;
-            }
+            dun_println(
+"As you board the train it immediately leaves the station.  It is a very\n"
+"bumpy ride.  It is shaking from side to side, and up and down.  You\n"
+"sit down in one of the chairs in order to be more comfortable.");
+            dun_println(
+"\nFinally the train comes to a sudden stop, and the doors open, and some\n"
+"force throws you out.  The train speeds away.\n");
+            return ROOM_MUSEUM_STATION;
         }
-        /* fall through for other directions */
         break;
 
     case ROOM_FIFTH_OAKTREE:
@@ -92,12 +124,26 @@ int special_move(struct game_state *s, int from_room, int dir)
             return -1;
         }
         dun_println("As the bus approaches, the gate opens and you drive through.");
-        room_obj_remove(s, ROOM_MAIN_MAPLE, (int8_t)POBJ_BUS);
-        room_obj_add(s, ROOM_MUSEUM_ENTRANCE, (int8_t)POBJ_BUS);
         return ROOM_MUSEUM_ENTRANCE;
 
+    case ROOM_RECEPTION:
+        if (s->sauna_level != 3)
+            return ROOM_HEALTH_FRONT;
+        dun_println(
+"As you exit the building, you notice some flames coming out of one of the\n"
+"windows.  Suddenly, the building explodes in a huge ball of fire.  The flames\n"
+"engulf you, and you burn to death.");
+        dun_die(s, "burning");
+        return -1;
+
+    case ROOM_RED:
+        if (!obj_in_room(s, ROOM_RED, OBJ_TOWEL))
+            return ROOM_LONG_NS;
+        dun_println("You can't go that way.");
+        return -1;
+
     case ROOM_CAVE_ENTRANCE:
-        if (dir == DIR_IN || dir == DIR_DOWN) {
+        if (dir == DIR_IN || dir == DIR_SOUTH || dir == DIR_DOWN) {
             dun_println(
 "As you enter the room you hear a rumbling noise.  You look back to see\n"
 "huge rocks sliding down from the ceiling, and blocking your way out.\n");
@@ -153,7 +199,7 @@ int do_move(struct game_state *s, int dir)
         return FALSE;
     }
 
-    dest_raw = dungeon_map[from][dir];
+    dest_raw = rooms[from].exits[dir];
 
     if (dest_raw == ROOM_NONE) {
         dun_println("You can't go that way.");
@@ -171,8 +217,19 @@ int do_move(struct game_state *s, int dir)
     }
 
     s->last_room    = s->current_room;
-    s->current_room = (int8_t)dest;
-    s->lastdir      = (int8_t)dir;
+    if (s->inbus) {
+        if (dest < ROOM_POST_OFFICE || dest > ROOM_MUSEUM_ENTRANCE) {
+            dun_println("The bus cannot go this way.");
+            return FALSE;
+        }
+        dun_println("The bus lurches ahead and comes to a screeching halt.");
+        room_obj_remove(s, from, (int8_t)POBJ_BUS);
+        s->current_room = (int8_t)dest;
+        room_obj_add(s, dest, (int8_t)POBJ_BUS);
+    } else {
+        s->current_room = (int8_t)dest;
+    }
+    s->lastdir = (int8_t)dir;
 
     /* Bear follows if it's been fed and is in the original room */
     if (s->bear_following) {

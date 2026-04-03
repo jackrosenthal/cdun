@@ -1,4 +1,4 @@
-# Full dunnet walkthrough commands derived from the gist guide.
+# Full deterministic dunnet walkthrough for DUNNET_SEED=1 / DUNNET_TIME=12:00:00.
 # One command per line. Lines starting with # are comments.
 
 take shovel
@@ -14,6 +14,9 @@ examine bear
 feed bear
 look
 take key
+sw
+take bracelet
+ne
 nw
 nw
 ne
@@ -110,8 +113,11 @@ s
 take gold
 e
 e
-n
+s
 d
+put gold in urinal
+flush urinal
+n
 sleep
 d
 sw
@@ -121,6 +127,14 @@ dig
 take platinum
 d
 w
+ne
+u
+s
+put platinum in urinal
+flush urinal
+n
+d
+sw
 w
 d
 e
@@ -139,6 +153,7 @@ n
 n
 n
 n
+n
 u
 examine box
 put key in box
@@ -149,99 +164,101 @@ ne
 take axe
 d
 n
-d
-s
-put gold in urinal
-put platinum in urinal
-flush urinal
-save mygame
-n
-u
 w
-{{combination}}
+458
 cut cable with axe
-exit
 take key
 e
 n
-take all
+take lamp
+take license
+take silver
 w
+put silver in mail
+n
 n
 e
 e
 e
 e
 e
+take coins
+w
+w
+w
+w
 n
-take all
-n
-w
-w
-w
 take egg
+s
+w
+s
+s
+put egg in mail
+put coins in mail
+n
+n
+n
 n
 e
 e
 e
+e
+e
+examine bus
 in
-w
-w
-w
-w
-w
 s
 s
 s
+w
+w
+w
+w
+w
 nw
 out
 n
 take bone
 e
-n
-take all
 e
-take glycerine
-south
 take acid
 switch switch
-w
 n
+take glycerine
+w
 examine bone
+take jar
+take ruby
 s
 w
 s
 in
 se
-n
-n
-e
-e
-e
-e
 out
+e
+e
+e
+e
+n
+n
 put acid in jar
 put glycerine in jar
 drop jar
 in
 n
 n
-d
-take all
-up
-put amethyst in disposal
 put ruby in disposal
-put silver in disposal
-put egg in disposal
-put coins in disposal
+d
+take amethyst
+u
+put amethyst in disposal
 d
 ne
-examine
 sw
 u
 u
 w
-s
 w
+s
 w
 s
 se
@@ -251,23 +268,49 @@ s
 w
 type
 rlogin endgame
-take all
-s
-s
-s
-s
-n
-n
-n
-n
+exit
+
+# First endgame trip: carry 8 treasures across, answer first 3 questions.
+drop key
+drop license
+drop bone
 take all
 n
 n
-take mona lisa
+answer snoopy
+n
+answer grizzly
+n
+answer 20
+drop bracelet
+drop diamond
+drop gold
+drop platinum
+drop silver
+drop egg
+drop coins
+drop ruby
+
+# Return for the final treasure, answer next 3 questions, and finish.
 s
+answer robert
 s
+answer 24
 s
+answer cpu
 s
+take amethyst
+n
+n
+answer tcp
+n
+answer worms
+n
+answer 4
+n
+take mona
 s
+drop mona
+drop amethyst
 score
 quit

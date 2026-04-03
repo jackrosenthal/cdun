@@ -6,6 +6,53 @@
 #include <ctype.h>
 #include "dun_types.h"
 #include "dun_str.h"
+#include "dun_pack.h"
+
+void dun_print(const char *s)
+{
+    while (*s) {
+        if (*s == DUN_PACK_SPACE) {
+            int count = (s[1] - '0') + 3;
+            while (count-- > 0)
+                dun_print_char(' ');
+            s += 2;
+        } else if (*s == DUN_PACK_DICT) {
+            int idx = (s[1] - '0') * 10 + (s[2] - '0');
+            dun_print(dun_pack_dict[idx]);
+            s += 3;
+        } else {
+            dun_print_char(*s++);
+        }
+    }
+}
+
+void dun_println(const char *s)
+{
+    dun_print(s);
+    dun_print_char('\n');
+}
+
+void dun_newline(void)
+{
+    dun_print_char('\n');
+}
+
+void dun_print_int(int n)
+{
+    char buf[8];
+    int i = 0;
+
+    if (n == 0) {
+        dun_print("0");
+        return;
+    }
+    while (n > 0) {
+        buf[i++] = (char)('0' + n % 10);
+        n /= 10;
+    }
+    while (i-- > 0)
+        dun_print_char(buf[i]);
+}
 
 int dun_stricmp(const char *a, const char *b)
 {

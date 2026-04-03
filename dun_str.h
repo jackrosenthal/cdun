@@ -12,6 +12,7 @@ void dun_print(const char *s);
 void dun_println(const char *s);   /* s followed by newline */
 void dun_newline(void);
 void dun_print_char(char c);
+void dun_print_int(int n);
 
 /* Case-insensitive string comparison (no strcasecmp in C89) */
 int dun_stricmp(const char *a, const char *b);

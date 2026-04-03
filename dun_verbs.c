@@ -11,6 +11,7 @@
 #include "dun_obj.h"
 #include "dun_room.h"
 #include "dun_move.h"
+#include "dun_rng.h"
 #include "dun_verbs.h"
 #include "dun_unix.h"
 #include "dun_dos.h"
@@ -31,7 +32,7 @@ int dun_reg_score(const struct game_state *s)
         if (obj == (int8_t)POBJ_URINE)
             return 0;
         if (obj >= 0 && obj < NUM_OBJS)
-            total += (int)obj_pts[(int)obj];
+            total += (int)objs[(int)obj].pts;
     }
     return total;
 }
@@ -46,22 +47,22 @@ int dun_endgame_score(const struct game_state *s)
         if (obj == OBJ_EMPTY)
             break;
         if (obj >= 0 && obj < NUM_OBJS)
-            total += (int)obj_pts[(int)obj];
+            total += (int)objs[(int)obj].pts;
     }
     return total;
 }
 
-/* ------------------------------------------------------------------ */
-/* Utility: print integer without printf                               */
-/* ------------------------------------------------------------------ */
-
-static void print_int(int n)
+void dun_print_score_total(int total, int endgame_active)
 {
-    char buf[8];
-    int i = 0;
-    if (n == 0) { dun_print("0"); return; }
-    while (n > 0) { buf[i++] = (char)('0' + n % 10); n /= 10; }
-    while (i-- > 0) dun_print_char(buf[i]);
+    dun_print("You have scored ");
+    dun_print_int(total);
+    if (!endgame_active) {
+        dun_println(" out of a possible 90 points.");
+    } else {
+        dun_println(" endgame points out of a possible 110.");
+        if (total == 110)
+            dun_println("\nCongratulations.  You have won.  The wizard password is 'moby'");
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -72,21 +73,11 @@ void dun_die(struct game_state *s, const char *murderer)
 {
     dun_print("\n");
     if (murderer)
-        dun_println("You are dead.");
-    /* Print score */
-    if (!s->endgame_active) {
-        int total = dun_reg_score(s);
-        dun_print("You have scored ");
-        print_int(total);
-        dun_println(" out of a possible 90 points.");
-    } else {
-        int total = dun_endgame_score(s);
-        dun_print("You have scored ");
-        print_int(total);
-        dun_println(" endgame points out of a possible 110.");
-        if (total == 110)
-            dun_println("\nCongratulations.  You have won.  The wizard password is 'moby'");
-    }
+        dun_println("\r00dead.");
+    if (!s->endgame_active)
+        dun_print_score_total(dun_reg_score(s), FALSE);
+    else
+        dun_print_score_total(dun_endgame_score(s), TRUE);
     exit(0);
 }
 
@@ -114,7 +105,7 @@ static void endgame_ask_question(struct game_state *s)
     }
 
     /* Pick a random unanswered question */
-    which = rand() % count;
+    which = (int)dun_rand_n((uint16_t)count);
     idx   = 0;
     for (i = 0; i < NUM_EG_QUESTIONS; i++) {
         if (!(s->eg_asked & (1u << i))) {
@@ -145,7 +136,7 @@ void special_object(struct game_state *s)
 
     } else if (room == ROOM_RED) {
         if (!obj_in_room(s, ROOM_RED, OBJ_TOWEL))
-            dun_println("There is a hole in the floor here.");
+            dun_println("\r19hole \r03floor here.");
 
     } else if (room == ROOM_MARINE) {
         if (s->black)
@@ -156,10 +147,10 @@ void special_object(struct game_state *s)
     } else if (room == ROOM_FOURTH_VERMONT) {
         if (s->hole) {
             if (!s->inbus) {
-                dun_println("You fall into a hole in the ground.");
+                dun_println("You fall into a hole \r03ground.");
                 s->current_room = ROOM_VERMONT_STATION;
             } else {
-                dun_println("The bus falls down a hole in the ground and explodes.");
+                dun_println("The bus falls down a hole \r03ground and explodes.");
                 dun_die(s, "a bus accident");
             }
         }
@@ -186,8 +177,7 @@ void special_object(struct game_state *s)
             /* RMS statuette melts into diamond */
             if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
                 dun_println(
-"You notice the wax on your statuette beginning to melt, until it completely\n"
-"melts off.  You are left with a beautiful diamond!");
+"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  You are left with a beautiful diamond!");
                 if (obj_in_inv(s, OBJ_RMS)) {
                     inv_remove(s, OBJ_RMS);
                     inv_add(s, OBJ_DIAMOND);
@@ -265,7 +255,7 @@ void verb_examine(struct game_state *s, int8_t obj, char **toks)
         int in_jar     = obj_in_jar(s, obj) && obj_in_inv(s, OBJ_JAR);
 
         if (!in_room && !in_inv && !in_silent && !in_jar) {
-            dun_println("I don't see that here.");
+            dun_println("\r28");
             return;
         }
     }
@@ -279,8 +269,8 @@ void verb_examine(struct game_state *s, int8_t obj, char **toks)
 "For an explosive time, go to Fourth St. and Vermont.");
             return;
         }
-        if (obj_phys_desc[(int)obj])
-            dun_println(obj_phys_desc[(int)obj]);
+        if (objs[(int)obj].phys_desc)
+            dun_println(objs[(int)obj].phys_desc);
         else
             dun_println("I see nothing special about that.");
         return;
@@ -289,8 +279,8 @@ void verb_examine(struct game_state *s, int8_t obj, char **toks)
     /* Permanent object */
     {
         int idx = -(int)obj;
-        if (idx > 0 && idx < NUM_POBJS && pobj_exam_desc[idx])
-            dun_println(pobj_exam_desc[idx]);
+        if (idx > 0 && idx < NUM_POBJS && pobjs[idx].exam_desc)
+            dun_println(pobjs[idx].exam_desc);
         else
             dun_println("I see nothing special about that.");
     }
@@ -325,14 +315,14 @@ static void take_object(struct game_state *s, int8_t objnum)
     /* Regular object */
     if (objnum >= 0) {
         if (inv_count(s) > 0 &&
-            total_weight(s) + (int)obj_weight[(int)objnum] > 11) {
+            total_weight(s) + (int)objs[(int)objnum].weight > 11) {
             dun_print("Your load would be too heavy.");
         } else {
             inv_add(s, objnum);
             room_obj_remove(s, room, objnum);
             dun_print("Taken.  ");
             if (objnum == OBJ_TOWEL && room == ROOM_RED)
-                dun_print("Taking the towel reveals a hole in the floor.");
+                dun_print("Taking the towel reveals a hole \r03floor.");
         }
     } else {
         dun_print("You cannot take that.");
@@ -367,11 +357,12 @@ void verb_take(struct game_state *s, int8_t obj, char **toks)
             if (o == OBJ_EMPTY) break;
             if (o >= 0 && o != (int8_t)OBJ_SPECIAL) {
                 gotsome = TRUE;
-                dun_print(obj_inv_msg[(int)o]);
+                dun_print(objs[(int)o].inv_msg);
                 dun_print(": ");
                 take_object(s, o);
-                /* room array shifted; restart */
-                i = -1;
+                /* room array shifts on success; restart only then */
+                if (!obj_in_room(s, room, o))
+                    i = -1;
             }
         }
         if (!gotsome)
@@ -418,8 +409,7 @@ static void drop_check(struct game_state *s, int8_t objnum)
             s->hole         = TRUE;
             s->current_room = ROOM_VERMONT_STATION;
             dun_println(
-"The explosion causes a hole to open up in the ground, which you fall\n"
-"through.");
+"The explosion causes a hole to open up \r03ground, which you fall\nthrough.");
         }
 
     } else if (objnum == OBJ_WEIGHT && room == ROOM_MAZE_BUTTON) {
@@ -470,8 +460,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
         inv_remove(s, OBJ_CPU);
         s->cpu_in_computer = TRUE;
         dun_println(
-"As you put the CPU board in the computer, it immediately springs to life.\n"
-"The lights start flashing, and the fans seem to startup.");
+"As you put the CPU board \r03computer, it immediately springs to life.\nThe lights start flashing, and the fans seem to startup.");
 
     } else if (obj1 == OBJ_WEIGHT && obj2 == (int8_t)POBJ_BUTTON) {
         /* Dropping weight on button = drop weight */
@@ -491,7 +480,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
             if (obj1 == jarrable[i]) { ok = TRUE; break; }
         }
         if (!ok) {
-            dun_println("That will not fit in the jar.");
+            dun_println("That will not fit \r03jar.");
         } else {
             inv_remove(s, obj1);
             jar_add(s, obj1);
@@ -499,14 +488,17 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
         }
 
     } else if (obj2 == (int8_t)POBJ_CHUTE) {
+        int oscore = dun_reg_score(s);
         inv_remove(s, obj1);
         dun_println("You hear it slide down the chute and off into the distance.");
-        /* Move to treasure room */
         room_obj_add(s, ROOM_TREASURE, obj1);
+        if (dun_reg_score(s) != oscore) {
+            dun_print_score_total(dun_reg_score(s), FALSE);
+        }
 
     } else if (obj2 == (int8_t)POBJ_BOX) {
         if (obj1 != OBJ_KEY) {
-            dun_println("You can't put that in the key box!");
+            dun_println("You can't put that \r03key box!");
         } else {
             dun_println(
 "As you drop the key, the box begins to shake.  Finally it explodes\n"
@@ -618,7 +610,7 @@ void verb_eat(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum != OBJ_FOOD) {
         dun_print("You forcefully shove ");
-        dun_print(obj_inv_msg[(int)objnum]);
+        dun_print(objs[(int)objnum].inv_msg);
         dun_println(" down your throat, and start choking.");
         dun_die(s, "choking");
         return;
@@ -662,7 +654,7 @@ void verb_feed(struct game_state *s, int8_t obj, char **toks)
     if (!obj_in_room(s, room, objnum) &&
         !obj_in_inv(s, objnum) &&
         !(objnum < 0 && pobj_in_silent(room, objnum))) {
-        dun_println("I don't see that here.");
+        dun_println("\r28");
         return;
     }
     dun_println("You cannot feed that.");
@@ -692,7 +684,7 @@ void verb_dig(struct game_state *s, int8_t obj, char **toks)
     }
     dun_println("I think you found something.");
     room_obj_add(s, room, s->diggable[room]);
-    s->diggable[room] = -1;
+    s->diggable[room] = OBJ_EMPTY;
 }
 
 /* ------------------------------------------------------------------ */
@@ -707,13 +699,13 @@ void verb_shake(struct game_state *s, int8_t obj, char **toks)
 
     if (obj_in_inv(s, objnum)) {
         dun_print("Shaking ");
-        dun_print(obj_inv_msg[(int)objnum]);
+        dun_print(objs[(int)objnum].inv_msg);
         dun_println(" seems to have no effect.");
         return;
     }
     if (!obj_in_room(s, room, objnum) &&
         !(objnum < 0 && pobj_in_silent(room, objnum))) {
-        dun_println("I don't see that here.");
+        dun_println("\r28");
         return;
     }
     if (objnum == (int8_t)POBJ_TREE) {
@@ -726,7 +718,7 @@ void verb_shake(struct game_state *s, int8_t obj, char **toks)
     }
     if (objnum == (int8_t)POBJ_BEAR) {
         dun_print(
-"As you go up to the bear, it removes your head and places it on the ground.");
+"As you go up\r04bear, it removes your head and places it on the ground.");
         dun_die(s, "a bear");
         return;
     }
@@ -748,7 +740,7 @@ void verb_climb(struct game_state *s, int8_t obj, char **toks)
     /* No arg = try to climb something in room */
     if (!toks[1] || obj == OBJ_EMPTY) {
         if (!pobj_in_silent(room, (int8_t)POBJ_TREE)) {
-            dun_println("There is nothing here to climb.");
+            dun_println("\r01nothing here to climb.");
             return;
         }
         /* Fall through to tree climb */
@@ -759,7 +751,7 @@ void verb_climb(struct game_state *s, int8_t obj, char **toks)
         int in_jar    = obj_in_jar(s, obj) && obj_in_inv(s, OBJ_JAR);
 
         if (!in_room && !in_inv && !in_silent && !in_jar) {
-            dun_println("I don't see that here.");
+            dun_println("\r28");
             return;
         }
         if (obj != (int8_t)POBJ_TREE) {
@@ -769,8 +761,7 @@ void verb_climb(struct game_state *s, int8_t obj, char **toks)
     }
 
     dun_println(
-"You manage to get about two feet up the tree and fall back down.  You\n"
-"notice that the tree is very unsteady.");
+"You manage to get about two feet up the tree and fall back down.  You\nnotice th\r02tree is very unsteady.");
 }
 
 /* ------------------------------------------------------------------ */
@@ -797,7 +788,7 @@ void verb_break(struct game_state *s, int8_t obj, char **toks)
     }
     if (!obj_in_room(s, room, objnum) &&
         !(objnum < 0 && pobj_in_silent(room, objnum))) {
-        dun_println("I don't see that here.");
+        dun_println("\r28");
         return;
     }
     if (objnum == (int8_t)POBJ_CABLE) {
@@ -822,7 +813,7 @@ void verb_break(struct game_state *s, int8_t obj, char **toks)
         s->current_room = ROOM_COMPUTER;
         s->ethernet     = FALSE;
         dun_println("Connection closed.");
-        /* Unix interface would be called here (Phase 7) */
+        dun_unix_interface(s);
         return;
     }
     if (objnum < 0) {
@@ -854,8 +845,7 @@ static void sauna_heat(struct game_state *s, int level)
     if (level == 3) {
         if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
             dun_println(
-"You notice the wax on your statuette beginning to melt, until it completely\n"
-"melts off.  You are left with a beautiful diamond!");
+"You notice the wax on your statuette beginning to melt, until it completely\nmelts off.  You are left with a beautiful diamond!");
             if (obj_in_inv(s, OBJ_RMS)) {
                 inv_remove(s, OBJ_RMS);
                 inv_add(s, OBJ_DIAMOND);
@@ -892,7 +882,7 @@ void verb_turn(struct game_state *s, int8_t obj, char **toks)
 
     if (!obj_in_room(s, room, objnum) &&
         !(objnum < 0 && pobj_in_silent(room, objnum))) {
-        dun_println("I don't see that here.");
+        dun_println("\r28");
         return;
     }
     if (objnum != (int8_t)POBJ_DIAL) {
@@ -933,7 +923,7 @@ void verb_press(struct game_state *s, int8_t obj, char **toks)
 
     if (!obj_in_room(s, room, objnum) &&
         !(objnum < 0 && pobj_in_silent(room, objnum))) {
-        dun_println("I don't see that here.");
+        dun_println("\r28");
         return;
     }
     if (objnum != (int8_t)POBJ_BUTTON && objnum != (int8_t)POBJ_SWITCH) {
@@ -948,10 +938,10 @@ void verb_press(struct game_state *s, int8_t obj, char **toks)
 "as you release it, the passageway closes.");
     } else {
         if (s->black) {
-            dun_println("The button is now in the off position.");
+            dun_println("The button is now \r03off position.");
             s->black = FALSE;
         } else {
-            dun_println("The button is now in the on position.");
+            dun_println("The button is now \r03on position.");
             s->black = TRUE;
         }
     }
@@ -966,7 +956,7 @@ void verb_type(struct game_state *s, int8_t obj, char **toks)
     (void)obj;
     (void)toks;
     if ((int)(uint8_t)s->current_room != ROOM_COMPUTER) {
-        dun_println("There is nothing here on which you could type.");
+        dun_println("\r01nothing here on which you could type.");
         return;
     }
     if (!s->cpu_in_computer) {
@@ -989,7 +979,7 @@ void verb_drive(struct game_state *s, int8_t obj, char **toks)
         dun_println("You cannot drive when you aren't in a vehicle.");
         return;
     }
-    dun_println("To drive while you are in the bus, just give a direction.");
+    dun_println("To drive while you are \r03bus, just give a direction.");
 }
 
 /* ------------------------------------------------------------------ */
@@ -1008,9 +998,7 @@ void verb_swim(struct game_state *s, int8_t obj, char **toks)
     }
     if (!obj_in_inv(s, OBJ_LIFE)) {
         dun_println(
-"You dive in the water, and at first notice it is quite cold.  You then\n"
-"start to get used to it as you realize that you never really learned how\n"
-"to swim.");
+"You dive \r03water, and at first notice it is quite cold.  You then\nstart to get used to it as you realize that you never really learned how\nto swim.");
         dun_die(s, "drowning");
         return;
     }
@@ -1048,12 +1036,14 @@ void verb_piss(struct game_state *s, int8_t obj, char **toks)
 void verb_flush(struct game_state *s, int8_t obj, char **toks)
 {
     int i;
+    int oscore;
     (void)obj;
     (void)toks;
     if ((int)(uint8_t)s->current_room != ROOM_BATHROOM) {
         dun_println("I see nothing to flush.");
         return;
     }
+    oscore = dun_reg_score(s);
     dun_println("Whoooosh!!");
     /* Move everything in the urinal to the treasure room */
     for (i = 0; i < MAX_OBJS_PER_ROOM; i++) {
@@ -1061,6 +1051,9 @@ void verb_flush(struct game_state *s, int8_t obj, char **toks)
         if (o == OBJ_EMPTY) break;
         room_obj_add(s, ROOM_TREASURE, o);
         s->room_obj[ROOM_URINAL][i] = OBJ_EMPTY;
+    }
+    if (dun_reg_score(s) != oscore) {
+        dun_print_score_total(dun_reg_score(s), FALSE);
     }
 }
 
@@ -1079,13 +1072,7 @@ void verb_sleep(struct game_state *s, int8_t obj, char **toks)
     }
     s->gottago = TRUE;
     dun_println(
-"As soon as you start to doze off you begin dreaming.  You see images of\n"
-"workers digging caves, slaving in the humid heat.  Then you see yourself\n"
-"as one of these workers.  While no one is looking, you leave the group\n"
-"and walk into a room.  The room is bare except for a horseshoe\n"
-"shaped piece of stone in the center.  You see yourself digging a hole in\n"
-"the ground, then putting some kind of treasure in it, and filling the hole\n"
-"with dirt again.  After this, you immediately wake up.");
+"As soon as you start to doze off you begin dreaming.  You see images of\nworkers digging caves, slaving \r03humid heat.  Then you see yourself\nas one of these workers.  While no one is looking, you leave the group\nand walk into a room.  The room is bare except for a horseshoe\nshaped piece of stone \r03center.  You see yourself digging a hole in\nthe ground, then putting some kind of treasure in it, and filling the hole\nwith dirt again.  After this, you immediately wake up.");
 }
 
 /* ------------------------------------------------------------------ */
@@ -1139,6 +1126,21 @@ void verb_answer(struct game_state *s, int8_t obj, char **toks)
         } else {
             dun_println("That answer is incorrect.");
         }
+        return;
+    }
+
+    /* The anonymous FTP question is dynamic in the original game. */
+    if (s->eg_question_idx == 1) {
+        if (s->anon_ftp_pw[0] != '\0' && dun_stricmp(ans, s->anon_ftp_pw) == 0) {
+            dun_println("Correct.");
+            s->correct_answer = FALSE;
+            if (s->lastdir == DIR_NORTH)
+                s->current_room = (int8_t)(s->current_room + 1);
+            else
+                s->current_room = (int8_t)(s->current_room - 1);
+            return;
+        }
+        dun_println("That answer is incorrect.");
         return;
     }
 

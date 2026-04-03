@@ -1,48 +1,34 @@
-CC     = cc
-CFLAGS = -ansi -pedantic -Wall -O2
+PORT ?= unix
+include ports/$(PORT)/port.mk
 
-# cc65 settings (set TARGET to your platform, e.g. c64, apple2, atari, dos)
-CC65    = cl65
-CC65FLAGS = --standard c89 -O
-CC65TARGET = c64
+COMMON_SRCS = main.c \
+              dun_str_common.c \
+              dun_pack_dict.c \
+              dun_data.c \
+              dun_rng.c \
+              dun_state.c \
+              dun_obj.c \
+              dun_room.c \
+              dun_move.c \
+              dun_verbs.c \
+              dun_parse.c \
+              dun_unix.c \
+              dun_dos.c
 
-SRCS = main.c \
-       dun_str_common.c \
-       dun_str_stdlib.c \
-       dun_data.c \
-       dun_state.c \
-       dun_obj.c \
-       dun_room.c \
-       dun_move.c \
-       dun_verbs.c \
-       dun_parse.c \
-       dun_unix.c \
-       dun_dos.c \
-       dun_save.c
+SRCS = $(COMMON_SRCS) $(PORT_SRCS)
 
-CC65SRCS = main.c \
-       dun_str_common.c \
-       dun_str_conio.c \
-       dun_data.c \
-       dun_state.c \
-       dun_obj.c \
-       dun_room.c \
-       dun_move.c \
-       dun_verbs.c \
-       dun_parse.c \
-       dun_unix.c \
-       dun_dos.c
+COMMON_HDRS = dun_types.h dun_str.h dun_pack.h dun_port.h dun_data.h dun_rng.h \
+              dun_state.h dun_obj.h dun_room.h dun_move.h dun_verbs.h \
+              dun_parse.h dun_unix.h dun_dos.h dun_wizard.h
 
-TARGET = dunnet
+HDRS = $(COMMON_HDRS) $(PORT_HDRS)
 
-$(TARGET): $(SRCS) dun_types.h dun_str.h dun_data.h dun_state.h dun_obj.h dun_room.h dun_move.h dun_verbs.h dun_parse.h dun_unix.h dun_dos.h dun_save.h
+TARGET = dunnet$(TARGET_EXT)
+
+$(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) -o $(TARGET) $(SRCS)
 
-# cc65 cross-compile target (save/restore omitted: no filesystem on most targets)
-$(TARGET).cc65: $(CC65SRCS) dun_types.h dun_str.h
-	$(CC65) $(CC65FLAGS) -DDUN_NO_SAVE -t $(CC65TARGET) -o $(TARGET).cc65 $(CC65SRCS)
-
 clean:
-	rm -f $(TARGET) $(TARGET).cc65 *.o
+	rm -f dunnet$(TARGET_EXT) *.o
 
 .PHONY: clean
