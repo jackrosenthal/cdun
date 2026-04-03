@@ -93,45 +93,45 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     (void)s;
     (void)obj;
     (void)toks;
-    dun_println("Welcome to dunnet by Ron Schnell (ronnie@driver-aces.com - @RonnieSchnell).");
-    dun_println("Here is some useful information (read carefully because there are one");
-    dun_println("or more clues in here):");
-    dun_println("- If you have a key that can open a door, you do not need to explicitly");
-    dun_println("  open it.  You may just use 'in' or walk \r03direction of the door.");
+    dun_println("Welcome\r dunnet by R\r\031Schnell (ronnie@driver-aces.com - @RonnieSchnell).");
+    dun_println("Her\r5some useful\r\rformati\r\031(read c\r\014fully because\r\032re\r2one");
+    dun_println("or more clues\r#\r\035):");
+    dun_println("- If\r<have\r\005key\rQcan open\r\005door,\r<do\r/ need\r explicitly");
+    dun_println("  open it\r\017\r\034may just use 'in' or walk\rwdirecti\r\031\rmdoor.");
     dun_newline();
-    dun_println("- If you have a lamp, it is always lit.");
+    dun_println("- If\r<have\r\005lamp, i\rDalways lit.");
     dun_newline();
-    dun_println("- You will not get any points until you manage to get treasures to a certain");
-    dun_println("  place.  Simply finding the treasures is not good enough\r04more");
-    dun_println("  than one way to get a treasure\r04special place.  It is also");
-    dun_println("  important th\r02objects get\r04special place *unharmed* and");
-    dun_println("  *untarnished*.  You can tell if you have successfully transported the");
-    dun_println("  object by looking at your score, as it changes immediately.  Note that");
-    dun_println("  an object can become harmed even after you have received points for it.");
-    dun_println("  If this happens, your score will decrease, and in many cases you can never");
+    dun_println("- \r\034will\r/ get\r\024y points until\r<manage\r get treasures\r a certain");
+    dun_println("  place\r\017Simply find\r\027\r1treasures\r\036not good enough\rsmore");
+    dun_println(" \r\001an one way\r get\r\005treasure\rsspecial place\r\017I\rDalso");
+    dun_println("  important\rQ\r\033objects get\rsspecial place *unharmed*\r'");
+    dun_println("  *untarnished*\r\017\rp tell if\r<have successfully transported\r\032");
+    dun_println(" \ro by look\r\027\r*\r\030r score, as it changes immediately\r\017Note\r>");
+    dun_println(" \r\024\ro can become harmed even after\r<have received points for it.");
+    dun_println("  If\r\001\r\nhappens,\r\\score will decrease\rV\r\021many cases\r<can never");
     dun_println("  get credit for it again.");
     dun_newline();
 #ifndef DUN_NO_SAVE
-    dun_println("- You can save your game with the 'save' command, and restore it");
-    dun_println("  with the 'restore' command.");
+    dun_println("- \rp save\r\\game with\r1'save' comm\r\026\rVrestore it");
+    dun_println("  with\r1'restore' comm\r\026.");
     dun_newline();
 #endif
-    dun_println("- \r06no limits on lengths of object names.");
+    dun_println("-\rg\r!no limits \r\031lengths\r\"object names.");
     dun_newline();
-    dun_println("- Directions are: north,south,east,west,northeast,southeast,northwest,");
-    dun_println("\a9\a3southwest,up,down,in,out.");
+    dun_println("- Directions\r\037:\rN,\r?,east,west,\r=east,\r?east,\r=west,");
+    dun_println("\a9\a3\r?west,up,down,in,out.");
     dun_newline();
-    dun_println("- These can be abbreviated: n,s,e,w,ne,se,nw,sw,u,d,in,out.");
+    dun_println("-\r-se can be abbreviated: n,s,e,w,ne,se,nw,sw,u,d,in,out.");
     dun_newline();
-    dun_println("- If you go down a hole \r03floor without an aid such as a ladder,");
-    dun_println("  you probably won't be able to get back up the way you came, if at all.");
+    dun_println("- If\r<go down\r\005hole\rwfloor without\r\024 aid such as\r\005ladder,");
+    dun_println(" \r<probably won't be able\r get back up\r1way\r<came, if\r*all.");
     dun_newline();
-    dun_println("- To run this game in batch mode (no Emacs window), use:");
+    dun_println("- To run\r\001\r\ngame\r#batch mode (no Emacs window), use:");
     dun_println("\a2emacs -batch -l dunnet");
-    dun_println("NOTE: This game *should* be run in batch mode!");
+    dun_println("NOTE: Th\r\ngame *should* be run\r#batch mode!");
     dun_newline();
-    dun_println("If you have questions or comments, please contact ronnie@driver-aces.com");
-    dun_println("My home page is http://www.driver-aces.com/ronnie.html");
+    dun_println("If\r<have questions or comments, please contact ronnie@driver-aces.com");
+    dun_println("My home pag\r5http://www.driver-aces.com/ronnie.html");
 }
 
 static void v_quit(struct game_state *s, int8_t obj, char **toks)
@@ -161,12 +161,12 @@ static void v_go(struct game_state *s, int8_t obj, char **toks)
     (void)obj;
     /* "go <direction>" */
     if (!toks[1]) {
-        dun_println("I don't understand where you want me to go.");
+        dun_println("I\rlunderst\r%w\r3\r\030 want me\r go.");
         return;
     }
     dir = parse_direction(toks[1]);
     if (dir < 0) {
-        dun_println("I don't understand where you want me to go.");
+        dun_println("I\rlunderst\r%w\r3\r\030 want me\r go.");
         return;
     }
     do_move(s, dir);

@@ -51,7 +51,7 @@ static void print_upper(const char *s)
 static void dos_boot_msg(void)
 {
     DUN_SLEEP(3);
-    dun_print("Current time is ");
+    dun_print("Current tim\r5");
     dun_println(dun_port_time());
     dun_print("Enter new time: ");
     dun_readline();
@@ -66,9 +66,9 @@ static int dos_cmd_dir(char **toks)
     DUN_SLEEP(1);
     /* dir with no arg or arg "\" shows full listing */
     if (!toks[1] || strcmp(toks[1], "\\") == 0) {
-        dun_println("\n Volume in drive A is FOO\n Volume Serial Number is 1A16-08C9\n Directory of A:\\\n\nCOMMAND  COM\a247845 04-09-91\a02:00a\nFOO\a3TXT\a540 01-20-93\a01:01a\n\a52 file(s)\a347845 bytes\n\a9\a61065280 bytes free\n");
+        dun_println("\n Volume\r#drive A\r\036FOO\n Volume Serial Number\r\0361A16-08C9\n Directory\r\"A:\\\n\nCOMMAND  COM\a247845 04-09-91\a02:00a\nFOO\a3TXT\a540 01-20-93\a01:01a\n\a52 file(s)\a347845 bytes\n\a9\a61065280 bytes free\n");
     } else {
-        dun_println("\n Volume in drive A is FOO\n Volume Serial Number is 1A16-08C9\n Directory of A:\\\n\nFile not found");
+        dun_println("\n Volume\r#drive A\r\036FOO\n Volume Serial Number\r\0361A16-08C9\n Directory\r\"A:\\\n\nFile\r/ found");
     }
     return 0;
 }
@@ -82,13 +82,13 @@ static int dos_cmd_type(const struct game_state *s, char **toks)
     }
     if (strcmp(toks[1], "foo.txt") == 0) {
         DUN_SLEEP(2);
-        dun_print("\nThe combination is ");
+        dun_print("\n\r\023 combinati\r\031\r\n");
         dun_print(s->combination);
         dun_println(".");
     } else if (strcmp(toks[1], "command.com") == 0) {
         dun_println("Cannot type binary files");
     } else {
-        dun_print("File not found - ");
+        dun_print("File\r/ found - ");
         print_upper(toks[1]);
         dun_print("\n");
     }
@@ -97,7 +97,7 @@ static int dos_cmd_type(const struct game_state *s, char **toks)
 
 static int dos_cmd_exit(void)
 {
-    dun_println("\nYou power down the machine and step back.");
+    dun_println("\n\r\034power dow\rJmachine\r9step back.");
     return 1;  /* exit shell */
 }
 
@@ -122,7 +122,7 @@ static int dos_cmd_invd(void)
 void dun_dos_no_disk(void)
 {
     DUN_SLEEP(3);
-    dun_println("Boot sector not found");
+    dun_println("Boot sector\r/ found");
 }
 
 /* ------------------------------------------------------------------ */
@@ -165,7 +165,7 @@ void dun_dos_interface(struct game_state *s)
             /* no-op */
         } else {
             DUN_SLEEP(1);
-            dun_println("Bad command or file name");
+            dun_println("Bad comm\r%or file name");
         }
     }
 

@@ -17,9 +17,9 @@ void dun_print(const char *s)
                 dun_print_char(' ');
             s += 2;
         } else if (*s == DUN_PACK_DICT) {
-            int idx = (s[1] - '0') * 10 + (s[2] - '0');
+            int idx = (unsigned char)s[1] - 1;
             dun_print(dun_pack_dict[idx]);
-            s += 3;
+            s += 2;
         } else {
             dun_print_char(*s++);
         }

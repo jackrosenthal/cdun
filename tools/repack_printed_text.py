@@ -43,6 +43,12 @@ def decode_c_string(token: str) -> str:
             out.append("\\")
         elif esc == '"':
             out.append('"')
+        elif esc in "01234567":
+            oct_str = esc
+            while len(oct_str) < 3 and i + 1 < len(token) - 1 and token[i + 1] in "01234567":
+                i += 1
+                oct_str += token[i]
+            out.append(chr(int(oct_str, 8)))
         else:
             out.append(esc)
         i += 1
@@ -54,13 +60,26 @@ def decode_c_concat(field: str) -> str:
 
 
 def encode_c_string(s: str) -> str:
-    s = s.replace("\\", "\\\\")
-    s = s.replace('"', '\\"')
-    s = s.replace("\a", "\\a")
-    s = s.replace("\r", "\\r")
-    s = s.replace("\t", "\\t")
-    s = s.replace("\n", "\\n")
-    return '"' + s + '"'
+    out = []
+    for c in s:
+        code = ord(c)
+        if c == '\\':
+            out.append('\\\\')
+        elif c == '"':
+            out.append('\\"')
+        elif c == '\n':
+            out.append('\\n')
+        elif c == '\t':
+            out.append('\\t')
+        elif c == '\a':
+            out.append('\\a')
+        elif c == '\r':
+            out.append('\\r')
+        elif 0x20 <= code <= 0x7e:
+            out.append(c)
+        else:
+            out.append(f'\\{code:03o}')
+    return '"' + ''.join(out) + '"'
 
 
 def load_dict_entries() -> list[str]:
@@ -86,9 +105,9 @@ def decode_packed_text(s: str, dict_entries: list[str]) -> str:
             out.append(" " * (ord(s[i + 1]) - ord("0") + 3))
             i += 2
         elif c == "\r":
-            idx = (ord(s[i + 1]) - ord("0")) * 10 + (ord(s[i + 2]) - ord("0"))
+            idx = ord(s[i + 1]) - 1
             out.append(decode_packed_text(dict_entries[idx], dict_entries))
-            i += 3
+            i += 2
         else:
             out.append(c)
             i += 1
@@ -112,8 +131,8 @@ def pack_plain_text(s: str, dict_entries: list[str]) -> str:
             if s.startswith(entry, i):
                 if best is None or len(entry) > len(best[1]):
                     best = (idx, entry)
-        if best is not None and len(best[1]) >= 4:
-            out.append("\r" + f"{best[0]:02d}")
+        if best is not None and len(best[1]) >= 3:
+            out.append("\r" + chr(best[0] + 1))
             i += len(best[1])
             continue
 
@@ -188,7 +207,7 @@ def transform_pobjs(src: str, fn) -> str:
         + field
         + r')(,\s*\n\t)('
         + field
-        + r')(,\s*\n\},?)',
+        + r')(\s*\},?)',
         re.S,
     )
     sec = pat.sub(
@@ -322,7 +341,7 @@ def suggest_mode(limit: int):
     for text in texts:
         n = len(text)
         for i in range(n):
-            for length in range(4, min(41, n - i + 1)):
+            for length in range(3, min(41, n - i + 1)):
                 sub = text[i:i + length]
                 if sub in existing:
                     continue
@@ -331,8 +350,6 @@ def suggest_mode(limit: int):
                 if "\n\n\n" in sub or sub.count("\n") > 1:
                     continue
                 if len(set(sub)) == 1 and sub[0] == " ":
-                    continue
-                if sub in {" the", "the ", " the ", " are ", "are at the", "You are", "There is", "There is a"}:
                     continue
                 if sub[0].isalnum() and i > 0 and text[i - 1].isalnum():
                     continue
@@ -344,8 +361,9 @@ def suggest_mode(limit: int):
     for sub, occ in counts.items():
         if occ < 2:
             continue
-        gain = occ * (len(sub) - 3) - (len(sub) + 3)
-        if gain <= 12:
+        # Each ref costs 2 bytes (\\r + 1-byte index); dict entry costs len+1 bytes + 2-byte ptr
+        gain = occ * (len(sub) - 2) - (len(sub) + 3)
+        if gain <= 4:
             continue
         scored.append((gain, occ, len(sub), sub))
 

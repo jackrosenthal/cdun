@@ -8,6 +8,8 @@
 
 void dun_print_char(char c)
 {
+    if (c == '\n')
+        putch('\r');
     putch(c);
 }
 
