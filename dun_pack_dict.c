@@ -30,4 +30,9 @@ const char *dun_pack_dict[] = {
     "\r151 \r140 \r13",
     "north/south hallway.",
     "I don't see that here.",
+    "\r18a ",
+    " \r02",
+    "to the",
+    "  \r01",
+    "here.",
 };

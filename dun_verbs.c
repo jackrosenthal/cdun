@@ -136,7 +136,7 @@ void special_object(struct game_state *s)
 
     } else if (room == ROOM_RED) {
         if (!obj_in_room(s, ROOM_RED, OBJ_TOWEL))
-            dun_println("\r19hole \r03floor here.");
+            dun_println("\r19hole \r03floor \r33");
 
     } else if (room == ROOM_MARINE) {
         if (s->black)
@@ -302,7 +302,7 @@ static void take_object(struct game_state *s, int8_t objnum)
     /* Not in room */
     if (!obj_in_room(s, room, objnum)) {
         if (objnum < 0 || !pobj_in_silent(room, objnum))
-            dun_print("I do not see that here.");
+            dun_print("I do not see that \r33");
         else
             dun_print("You cannot take that.");
         dun_print("\n");
@@ -487,7 +487,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
     } else if (obj2 == (int8_t)POBJ_CHUTE) {
         int oscore = dun_reg_score(s);
         inv_remove(s, obj1);
-        dun_println("You hear it slide down the chute and off into the distance.");
+        dun_println("You hear it slide down the chute and off in\r31 distance.");
         room_obj_add(s, ROOM_TREASURE, obj1);
         if (dun_reg_score(s) != oscore) {
             dun_print_score_total(dun_reg_score(s), FALSE);
@@ -523,7 +523,7 @@ static void put_objs(struct game_state *s, int8_t obj1, int8_t obj2)
 "I don't know how to combine those objects.  Perhaps you should\njust try dropping it.");
 
     } else {
-        dun_println("You can't put that there.");
+        dun_println("You can't put that t\r33");
     }
     (void)room;
 }
@@ -582,7 +582,7 @@ void verb_put(struct game_state *s, int8_t obj, char **toks)
                  pobj_in_silent(room, obj2)  ||
                  obj_in_inv(s, obj2);
         if (!ok) {
-            dun_println("That indirect object is not here.");
+            dun_println("That indirect object is not \r33");
             return;
         }
     }
@@ -1073,7 +1073,7 @@ void verb_power(struct game_state *s, int8_t obj, char **toks)
     (void)obj;
     (void)toks;
     if ((int)(uint8_t)s->current_room != ROOM_PC_AREA) {
-        dun_println("That operation is not applicable here.");
+        dun_println("That operation is not applicable \r33");
         return;
     }
     if (!s->floppy_in_pc) {

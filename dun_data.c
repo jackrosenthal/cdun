@@ -60,7 +60,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 3: Fork */
 {
 	"Fork",
-	"\r00at a fork of two passages, one\r04northeast, and one to the\nsoutheast.  The ground here seems very soft. You can also go back west.",
+	"\r00at a fork of two passages, one\r04northeast, and one \r31\nsoutheast.  The ground here seems very soft. You can also go back west.",
 	{ N, N, N, 2, 4, 6, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -82,7 +82,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 5: Building front */
 {
 	"Building front",
-	"\r17\r07the road\r05a building in front of you\nto the northeast, and the road leads back\r04southwest.",
+	"\r17\r07the road\r05a building in front of you\n\r31 northeast, and the road leads back\r04southwest.",
 	{ N, N, N, N, S, N, N, 4, N, N, S, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -104,7 +104,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 7: Bear hangout */
 {
 	"Bear hangout",
-	"\r00standing \r02\r07a road.  A passage leads back to the\nnorthwest.",
+	"\r00standing\r30\r07a road.  A passage leads back \r31\nnorthwest.",
 	{ N, N, N, N, N, S, 6, 27, N, N, N, N },
 	{ E, E, E, E },
 	{ POBJ_BEAR, E, E, E, E, E, E, E },
@@ -126,7 +126,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 9: Mailroom */
 {
 	"Mailroom",
-	"\r18a mailroom.  \r06many bins where the mail is usually\nkept.  The exit is\r04west.",
+	"\r29mailroom.  \r06many bins where the mail is usually\nkept.  The exit is\r04west.",
 	{ N, N, N, 8, N, N, N, N, N, N, N, N },
 	{ POBJ_BIN, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -137,7 +137,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 10: Computer room */
 {
 	"Computer room",
-	"\r18a computer room.  It seems like most of the equipment has\nbeen removed\r05a VAX 11/780 in front of you, however, with\none of the cabinets wide open.  A sign on the front of the machine\nsays: This VAX is named 'pokey'.  To type on the console, use the\n'type' command.  The exit is\r04east.",
+	"\r29computer room.  It seems like most of the equipment has\nbeen removed\r05a VAX 11/780 in front of you, however, with\none of the cabinets wide open.  A sign on the front of the machine\nsays: This VAX is named 'pokey'.  To type on the console, use the\n'type' command.  The exit is\r04east.",
 	{ N, N, 8, N, N, N, N, N, N, N, N, N },
 	{ POBJ_COMPUTER, E, E, E },
 	{ SP, E, E, E, E, E, E, E },
@@ -148,7 +148,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 11: Meadow */
 {
 	"Meadow",
-	"\r18a meadow \r03back of an old building.  A small path leads\nto the west, and a door leads\r04south.",
+	"\r29meadow \r03back of an old building.  A small path leads\n\r31 west, and a door leads\r04south.",
 	{ N, 8, N, 58, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ OBJ_LAMP, OBJ_LICENSE, OBJ_SILVER, E, E, E, E, E },
@@ -159,7 +159,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 12: Receiving room */
 {
 	"Receiving room",
-	"\r18a round, stone room with a door\r04east.  There\nis a sign on the wall that reads: 'receiving room'.",
+	"\r29round, stone room with a door\r04east.  There\nis a sign on the wall that reads: 'receiving room'.",
 	{ N, N, 13, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -181,7 +181,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 14: Sauna */
 {
 	"Sauna",
-	"\r18a sauna\r05nothing \r03room except for a dial\non the wall.  A door leads out to west.",
+	"\r29sauna\r05nothing \r03room except for a dial\non the wall.  A door leads out to west.",
 	{ N, N, N, 13, N, N, N, N, N, N, N, N },
 	{ POBJ_DIAL, E, E, E },
 	{ SP, E, E, E, E, E, E, E },
@@ -214,7 +214,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 17: Maze button room */
 {
 	"Maze button room",
-	"\r18a maze of twisty little passages, all alike.\n\r19button on the ground here.",
+	"\r29maze of twisty little passages, all alike.\n\r19button on the ground \r33",
 	{ N, N, 17, 17, 17, 17, S, 17, S, 17, N, N },
 	{ POBJ_BUTTON, POBJ_LADDER, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -225,7 +225,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 18: Maze */
 {
 	"Maze",
-	"\r18a maze of little twisty passages, all alike.",
+	"\r29maze of little twisty passages, all alike.",
 	{ 18, 18, 18, 18, 18, N, 18, 18, 19, 18, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -236,7 +236,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 19: Maze (thirsty) */
 {
 	"Maze",
-	"\r18a maze of thirsty little passages, all alike.",
+	"\r29maze of thirsty little passages, all alike.",
 	{ N, 18, 18, 19, 19, 20, 19, 19, N, 18, N, N },
 	{ E, E, E, E },
 	{ OBJ_RMS, OBJ_FLOPPY, E, E, E, E, E, E },
@@ -247,7 +247,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 20: Maze (twenty) */
 {
 	"Maze",
-	"\r18a maze of twenty little passages, all alike.",
+	"\r29maze of twenty little passages, all alike.",
 	{ N, N, N, 18, N, N, N, N, N, 21, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -258,7 +258,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 21: Maze (daze) */
 {
 	"Maze",
-	"\r18a daze of twisty little passages, all alike.",
+	"\r29daze of twisty little passages, all alike.",
 	{ N, N, N, N, N, 20, 22, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -269,7 +269,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 22: Maze (cabbages) */
 {
 	"Maze",
-	"\r18a maze of twisty little cabbages, all alike.",
+	"\r29maze of twisty little cabbages, all alike.",
 	{ 18, 18, 18, 18, 16, 18, 23, 18, 18, 18, 18, 18 },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -280,7 +280,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 23: Reception area */
 {
 	"Reception area",
-	"\r18a reception area for a health and fitness center.  The place\nappears to have been recently ransacked, and nothing is left.  There is\na door out\r04south, and a crawlspace\r04southeast.",
+	"\r29reception area for a health and fitness center.  The place\nappears to have been recently ransacked, and nothing is left.  There is\na door out\r04south, and a crawlspace\r04southeast.",
 	{ N, S, N, N, N, 19, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -324,7 +324,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 27: Hidden area */
 {
 	"Hidden area",
-	"\r18a well-hidden area off\r04side of a road.  Back to the\nnortheast through the brush you can see the bear hangout.",
+	"\r29well-hidden area off\r04side of a road.  Back \r31\nnortheast through the brush you can see the bear hangout.",
 	{ N, N, N, N, 7, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ OBJ_EMERALD, E, E, E, E, E, E, E },
@@ -346,7 +346,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 29: Misty Room */
 {
 	"Misty Room",
-	"\r18a misty, humid room carved into a mountain.\nTo the north is the remains of a rockslide.  To the east, a small\npassage leads away into the darkness.",
+	"\r29misty, humid room carved into a mountain.\nTo the north is the remains of a rockslide.  To the east, a small\npassage leads away in\r31 darkness.",
 	{ N, N, 30, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ OBJ_GOLD, E, E, E, E, E, E, E },
@@ -379,7 +379,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 32: North end of cave passage */
 {
 	"North end of cave passage",
-	"\r22a north/south passageway.  \r06stairs\nleading down from here\r05also a door leading west.",
+	"\r22a north/south passageway.  \r06stairs\nleading down from \r33\r32also a door leading west.",
 	{ N, 31, N, S, N, N, N, N, N, 34, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -412,7 +412,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 35: Bathroom */
 {
 	"Bathroom",
-	"\r18a bathroom built for workers \r03cave\r05a\nurinal hanging on the wall, and some exposed pipes on the opposite\nwall where a sink used to be.  To the north is a bedroom.",
+	"\r29bathroom built for workers \r03cave\r05a\nurinal hanging on the wall, and some exposed pipes on the opposite\nwall where a sink used to be.  To the north is a bedroom.",
 	{ 34, N, N, N, N, N, N, N, N, N, N, N },
 	{ POBJ_URINAL, POBJ_PIPES, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -489,7 +489,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 42: Horseshoe boulder room */
 {
 	"Horseshoe boulder room",
-	"\r18a room which is bare, except for a horseshoe shaped boulder\n\r03center.  Stairs lead down from here.",
+	"\r29room which is bare, except for a horseshoe shaped boulder\n\r03center.  Stairs lead down from \r33",
 	{ N, N, N, N, N, N, N, N, N, 40, N, N },
 	{ POBJ_BOULDER, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -500,7 +500,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 43: Empty room */
 {
 	"Empty room",
-	"\r18a room which is completely empty.  \r20north\nand east.",
+	"\r29room which is completely empty.  \r20north\nand east.",
 	{ 44, N, 46, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -588,7 +588,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 51: South end of long hallway */
 {
 	"South end of long hallway",
-	"\r23a long \r27  \r19hole\nto the south.",
+	"\r23a long \r27\r32a hole\n\r31 south.",
 	{ 50, 104, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -621,7 +621,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 54: Top of staircase. */
 {
 	"Top of staircase.",
-	"\r17top of a staircase leading down.  A crawlway leads off\nto the northeast.",
+	"\r17top of a staircase leading down.  A crawlway leads off\n\r31 northeast.",
 	{ N, N, N, N, 55, N, N, N, N, 53, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -632,7 +632,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 55: NE crawlway */
 {
 	"NE crawlway",
-	"\r18a crawlway that leads northeast or southwest.",
+	"\r29crawlway that leads northeast or southwest.",
 	{ N, N, N, N, 56, N, N, 54, N, N, N, 54 },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -643,7 +643,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 56: Small crawlspace */
 {
 	"Small crawlspace",
-	"\r18a small crawlspace\r05a hole \r03ground here, and\na small passage back\r04southwest.",
+	"\r29small crawlspace\r05a hole \r03ground here, and\na small passage back\r04southwest.",
 	{ N, N, N, N, N, N, N, 55, N, 31, N, N },
 	{ E, E, E, E },
 	{ OBJ_AXE, E, E, E, E, E, E, E },
@@ -654,7 +654,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 57: Gamma computing center */
 {
 	"Gamma computing center",
-	"\r18the Gamma Computing Center.  An IBM 3090/600s is whirring\naway in here\r05an ethernet cable coming out of one of the units,\nand going through the ceiling\r05no console here on which you\ncould type.",
+	"\r18the Gamma Computing Center.  An IBM 3090/600s is whirring\naway in \r33\r32an ethernet cable coming out of one of the units,\nand going through the ceiling\r05no console here on which you\ncould type.",
 	{ N, N, 32, N, N, N, N, N, N, N, N, N },
 	{ POBJ_COMPUTER, POBJ_CABLE, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -676,7 +676,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 59: Main-Maple intersection */
 {
 	"Main-Maple intersection",
-	"\r21Main Street and Maple Ave.  Main street\nruns north and south, and Maple Ave runs east off into the distance.\nIf you look north and east you can see many intersections, but all of\nthe buildings that used to stand here are gone.  Nothing remains except\nstreet signs.\n\r19road\r04northwest leading to a gate that guards a building.",
+	"\r21Main Street and Maple Ave.  Main street\nruns north and south, and Maple Ave runs east off in\r31 distance.\nIf you look north and east you can see many intersections, but all of\nthe buildings that used to stand here are gone.  Nothing remains except\nstreet signs.\n\r19road\r04northwest leading to a gate that guards a building.",
 	{ 60, 58, 63, N, N, N, S, N, N, N, S, S },
 	{ POBJ_GATE, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -709,7 +709,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 62: Main-Sycamore intersection */
 {
 	"Main-Sycamore intersection",
-	"\r22Main Street \r02west \r07Sycamore Ave.",
+	"\r22Main Street\r30west \r07Sycamore Ave.",
 	{ N, 61, 66, N, N, N, N, N, N, N, S, S },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -896,7 +896,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 79: Fifth-Maple intersection */
 {
 	"Fifth-Maple intersection",
-	"\r23Fifth Street \r02east \r07Maple Ave.",
+	"\r23Fifth Street\r30east \r07Maple Ave.",
 	{ 80, N, N, 75, N, N, N, N, N, N, S, S },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -951,7 +951,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 84: Museum lobby */
 {
 	"Museum lobby",
-	"\r18the main lobby for the Museum of Natural History.  In the center\nof the room is the huge skeleton of a dinosaur.  Doors lead out to the\nsouth and east.",
+	"\r18the main lobby for the Museum of Natural History.  In the center\nof the room is the huge skeleton of a dinosaur.  Doors lead out \r31\nsouth and east.",
 	{ N, 83, 85, N, N, N, N, N, N, N, N, N },
 	{ POBJ_DINOSAUR, E, E, E },
 	{ OBJ_BONE, E, E, E, E, E, E, E },
@@ -995,7 +995,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 88: Classroom */
 {
 	"Classroom",
-	"\r18a classroom where school children were taught about natural\nhistory.  On the blackboard is written, 'No children allowed downstairs.'\n\r19door\r04east with an 'exit' sign on it\r05another\ndoor\r04west.",
+	"\r29classroom where school children were taught about natural\nhistory.  On the blackboard is written, 'No children allowed downstairs.'\n\r19door\r04east with an 'exit' sign on it\r05another\ndoor\r04west.",
 	{ N, 87, S, 86, N, N, N, N, N, N, N, N },
 	{ POBJ_BLACKBOARD, E, E, E },
 	{ OBJ_GLYCERINE, E, E, E, E, E, E, E },
@@ -1028,7 +1028,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 91: N/S tunnel */
 {
 	"N/S tunnel",
-	"\r18a north/south tunnel.",
+	"\r29north/south tunnel.",
 	{ 92, 90, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1039,7 +1039,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 92: North end of N/S tunnel */
 {
 	"North end of N/S tunnel",
-	"\r22a north/south tunnel.  Stairs lead up and\ndown from here\r05a garbage disposal here.",
+	"\r22a north/south tunnel.  Stairs lead up and\ndown from \r33\r32a garbage disposal \r33",
 	{ N, 91, N, N, N, N, N, N, 93, 94, N, N },
 	{ POBJ_DISPOSAL, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1083,7 +1083,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 96: Endgame N/S hallway */
 {
 	"Endgame N/S hallway",
-	"\r18a \r27",
+	"\r29\r27",
 	{ 97, 0, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1105,7 +1105,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 98: Endgame N/S hallway */
 {
 	"Endgame N/S hallway",
-	"\r18a \r27",
+	"\r29\r27",
 	{ 99, 97, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1116,7 +1116,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 99: Question room 2 */
 {
 	"Question room 2",
-	"\r18a second question room.",
+	"\r29second question room.",
 	{ N, N, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ SP, E, E, E, E, E, E, E },
@@ -1127,7 +1127,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 100: Endgame N/S hallway */
 {
 	"Endgame N/S hallway",
-	"\r18a \r27",
+	"\r29\r27",
 	{ 101, 99, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1138,7 +1138,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 101: Question room 3 */
 {
 	"Question room 3",
-	"\r18a third question room.",
+	"\r29third question room.",
 	{ N, N, N, N, N, N, N, N, N, N, N, N },
 	{ E, E, E, E },
 	{ SP, E, E, E, E, E, E, E },
@@ -1171,7 +1171,7 @@ const struct room_def rooms[NUM_ROOMS] = {
 /* 104: PC area */
 {
 	"PC area",
-	"You have reached a dead end\r05a PC on the floor here.  Above\nit is a sign that reads:\n\a7Type the 'reset' command to type on the PC.\nA hole leads north.",
+	"You have reached a dead end\r05a PC on the floor \r33  Above\nit is a sign that reads:\n\a7Type the 'reset' command to type on the PC.\nA hole leads north.",
 	{ 51, N, N, N, N, N, N, N, N, N, N, N },
 	{ POBJ_PC, E, E, E },
 	{ E, E, E, E, E, E, E, E },
@@ -1225,7 +1225,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"shovel",
 	"A shovel",
-	"\r19shovel here.",
+	"\r19shovel \r33",
 	"It is a normal shovel with a price tag attached that says $19.99.",
 	2,
 	0
@@ -1245,7 +1245,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"cpu",
 	"A computer board",
-	"\r19CPU card here.",
+	"\r19CPU card \r33",
 	"The CPU board has a VAX chip on it.  It seems to have\n2 Megabytes of RAM onboard.",
 	1,
 	0
@@ -1255,7 +1255,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"food",
 	"Some food",
-	"\r01some food here.",
+	"\r01some food \r33",
 	"It looks like some kind of meat.  Smells pretty bad.",
 	1,
 	0
@@ -1265,7 +1265,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"key",
 	"A brass key",
-	"\r19shiny brass key here.",
+	"\r19shiny brass key \r33",
 	NULL,
 	1,
 	0
@@ -1275,7 +1275,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"paper",
 	"A slip of paper",
-	"\r19slip of paper here.",
+	"\r19slip of paper \r33",
 	"The paper says: Don't forget to type 'help' for help.  Also, remember\nthis word: 'worms'",
 	0,
 	0
@@ -1285,7 +1285,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"rms",
 	"An RMS statuette",
-	"\r19wax statuette of Richard Stallman here.",
+	"\r19wax statuette of Richard Stallman \r33",
 	"The statuette is of the likeness of Richard Stallman, the author of the\nfamous EMACS editor.  You notice that he is not wearing any shoes.",
 	2,
 	0
@@ -1295,7 +1295,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"diamond",
 	"A diamond",
-	"\r19shimmering diamond here.",
+	"\r19shimmering diamond \r33",
 	NULL,
 	2,
 	10
@@ -1305,7 +1305,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"weight",
 	"A weight",
-	"\r1910 pound weight here.",
+	"\r1910 pound weight \r33",
 	"You observe th\r02weight is heavy.",
 	10,
 	0
@@ -1315,7 +1315,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"preserver",
 	"A life preserver",
-	"\r19life preserver here.",
+	"\r19life preserver \r33",
 	"It says S. S. Minnow.",
 	3,
 	0
@@ -1325,7 +1325,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"bracelet",
 	"A bracelet",
-	"\r01an emerald bracelet here.",
+	"\r01an emerald bracelet \r33",
 	NULL,
 	1,
 	10
@@ -1335,7 +1335,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"gold",
 	"A gold bar",
-	"\r19gold bar here.",
+	"\r19gold bar \r33",
 	NULL,
 	1,
 	10
@@ -1345,7 +1345,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"platinum",
 	"A platinum bar",
-	"\r19platinum bar here.",
+	"\r19platinum bar \r33",
 	NULL,
 	1,
 	10
@@ -1355,7 +1355,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"towel",
 	"A beach towel",
-	"\r19beach towel on the ground here.",
+	"\r19beach towel on the ground \r33",
 	"It has a picture of snoopy on it.",
 	0,
 	0
@@ -1365,7 +1365,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"axe",
 	"An axe",
-	"\r01an axe here.",
+	"\r01an axe \r33",
 	NULL,
 	1,
 	0
@@ -1375,7 +1375,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"silver",
 	"A silver bar",
-	"\r19silver bar here.",
+	"\r19silver bar \r33",
 	NULL,
 	1,
 	10
@@ -1385,7 +1385,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"license",
 	"A license",
-	"\r19bus driver's license here.",
+	"\r19bus driver's license \r33",
 	"It has your picture on it!",
 	0,
 	0
@@ -1395,7 +1395,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"coins",
 	"Some valuable coins",
-	"\r06some valuable coins here.",
+	"\r06some valuable coins \r33",
 	"They are old coins from the 19th century.",
 	1,
 	10
@@ -1405,7 +1405,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"egg",
 	"A valuable egg",
-	"\r19jewel-encrusted egg here.",
+	"\r19jewel-encrusted egg \r33",
 	"It is a valuable Fabrege egg.",
 	1,
 	10
@@ -1415,7 +1415,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"jar",
 	"A glass jar",
-	"\r19glass jar here.",
+	"\r19glass jar \r33",
 	"It is a plain glass jar.",
 	1,
 	0
@@ -1425,7 +1425,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"bone",
 	"A bone",
-	"\r19dinosaur bone here.",
+	"\r19dinosaur bone \r33",
 	NULL,
 	1,
 	0
@@ -1435,7 +1435,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"nitric",
 	"Some nitric acid",
-	"\r19packet of nitric acid here.",
+	"\r19packet of nitric acid \r33",
 	NULL,
 	0,
 	0
@@ -1445,7 +1445,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"glycerine",
 	"Some glycerine",
-	"\r19packet of glycerine here.",
+	"\r19packet of glycerine \r33",
 	NULL,
 	0,
 	0
@@ -1455,7 +1455,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"ruby",
 	"A ruby",
-	"\r19valuable ruby here.",
+	"\r19valuable ruby \r33",
 	NULL,
 	2,
 	10
@@ -1465,7 +1465,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"amethyst",
 	"An amethyst",
-	"\r19valuable amethyst here.",
+	"\r19valuable amethyst \r33",
 	NULL,
 	2,
 	10
@@ -1475,7 +1475,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"mona",
 	"The Mona Lisa",
-	"The Mona Lisa is here.",
+	"The Mona Lisa is \r33",
 	NULL,
 	1,
 	10
@@ -1485,7 +1485,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"bill",
 	"A $100 bill",
-	"\r19100 dollar bill here.",
+	"\r19100 dollar bill \r33",
 	NULL,
 	0,
 	10
@@ -1495,7 +1495,7 @@ const struct obj_def objs[NUM_OBJS] = {
 {
 	"floppy",
 	"A floppy disk",
-	"\r19floppy disk here.",
+	"\r19floppy disk \r33",
 	NULL,
 	0,
 	0
@@ -1908,9 +1908,9 @@ const struct eg_question endgame_questions[NUM_EG_QUESTIONS] = {
 };
 
 const char *sauna_desc[5] = {
-	"It is normal room temperature in here.",
-	"It is luke warm in here.",
-	"It is comfortably hot in here.",
-	"It is refreshingly hot in here.",
+	"It is normal room temperature in \r33",
+	"It is luke warm in \r33",
+	"It is comfortably hot in \r33",
+	"It is refreshingly hot in \r33",
 	"\r00dead now."
 };

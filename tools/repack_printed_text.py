@@ -72,6 +72,11 @@ def load_dict_entries() -> list[str]:
     return [decode_c_string(tok) for tok in STRING_RE.findall(body)]
 
 
+def current_plain_dict() -> list[str]:
+    packed = load_dict_entries()
+    return [decode_packed_text(entry, packed) for entry in packed]
+
+
 def decode_packed_text(s: str, dict_entries: list[str]) -> str:
     out = []
     i = 0
@@ -246,6 +251,122 @@ def transform_code_file(path: pathlib.Path, fn):
     path.write_text(src)
 
 
+def extract_corpus_texts(dict_entries: list[str]) -> list[str]:
+    def decode_field(field: str) -> str:
+        return decode_packed_text(decode_c_concat(field), dict_entries)
+
+    texts = []
+    src = DATA_PATH.read_text()
+
+    start = src.index("const struct room_def rooms[NUM_ROOMS] = {")
+    end = src.index("\n#undef N\n#undef S\n#undef E\n#undef SP\n\n/*\n * room_short_name", start)
+    sec = src[start:end]
+    field = r'(?:\s*"(?:[^"\\]|\\.)*"\s*)+'
+    pat = re.compile(r'/\*\s*\d+:.*?\*/\s*\{\s*\n\t"(?:[^"\\]|\\.)*",\s*\n\t(' + field + r')', re.S)
+    texts.extend(decode_field(m.group(1)) for m in pat.finditer(sec))
+
+    slices = [
+        (
+            "const struct obj_def objs[NUM_OBJS] = {",
+            "\n};\n\n/*\n * obj_file_name",
+            re.compile(
+                r'/\* OBJ_[A-Z0-9_]+ \*/\s*\{\s*\n\t"(?:[^"\\]|\\.)*",\s*\n\t"(?:[^"\\]|\\.)*",\s*\n\t((?:NULL|(?:\s*"(?:[^"\\]|\\.)*"\s*)+))(,\s*\n\t)((?:NULL|(?:\s*"(?:[^"\\]|\\.)*"\s*)+))',
+                re.S,
+            ),
+        ),
+        (
+            "const struct pobj_def pobjs[NUM_POBJS] = {",
+            "\n};\n\n/*\n * obj_name_table",
+            re.compile(
+                r'/\*\s*\d+: .*?\*/\s*\{\s*\n\t((?:NULL|(?:\s*"(?:[^"\\]|\\.)*"\s*)+))(,\s*\n\t)((?:NULL|(?:\s*"(?:[^"\\]|\\.)*"\s*)+))',
+                re.S,
+            ),
+        ),
+        (
+            "const struct eg_question endgame_questions[NUM_EG_QUESTIONS] = {",
+            "};\n\nconst char *sauna_desc",
+            re.compile(r'\{\s*\n\t((?:NULL|(?:\s*"(?:[^"\\]|\\.)*"\s*)+))', re.S),
+        ),
+    ]
+    for start_key, end_key, pat in slices:
+        start = src.index(start_key)
+        end = src.index(end_key, start)
+        sec = src[start:end]
+        for m in pat.finditer(sec):
+            groups = [1, 3] if m.lastindex and m.lastindex >= 3 else [1]
+            for idx in groups:
+                field_text = m.group(idx)
+                if field_text.strip() != "NULL":
+                    texts.append(decode_field(field_text))
+
+    m = re.search(r"const char \*sauna_desc\[5\] = \{\n([\s\S]*?)\n\};", src)
+    if not m:
+        raise RuntimeError("could not locate sauna_desc")
+    for token in STRING_RE.findall(m.group(1)):
+        texts.append(decode_packed_text(decode_c_string(token), dict_entries))
+
+    code_pat = re.compile(r'(?:^|\s)dun_print(?:ln)?\(\s*((?:\s*"(?:[^"\\]|\\.)*"\s*)+)\s*\);', re.S)
+    for path in CODE_PATHS:
+        sec = path.read_text()
+        texts.extend(decode_field(m.group(1)) for m in code_pat.finditer(sec))
+
+    return texts
+
+
+def suggest_mode(limit: int):
+    dict_entries = current_plain_dict()
+    existing = set(dict_entries)
+    texts = extract_corpus_texts(dict_entries)
+    counts = {}
+
+    for text in texts:
+        n = len(text)
+        for i in range(n):
+            for length in range(4, min(41, n - i + 1)):
+                sub = text[i:i + length]
+                if sub in existing:
+                    continue
+                if sub.strip() == "":
+                    continue
+                if "\n\n\n" in sub or sub.count("\n") > 1:
+                    continue
+                if len(set(sub)) == 1 and sub[0] == " ":
+                    continue
+                if sub in {" the", "the ", " the ", " are ", "are at the", "You are", "There is", "There is a"}:
+                    continue
+                if sub[0].isalnum() and i > 0 and text[i - 1].isalnum():
+                    continue
+                if sub[-1].isalnum() and i + length < n and text[i + length].isalnum():
+                    continue
+                counts[sub] = counts.get(sub, 0) + 1
+
+    scored = []
+    for sub, occ in counts.items():
+        if occ < 2:
+            continue
+        gain = occ * (len(sub) - 3) - (len(sub) + 3)
+        if gain <= 12:
+            continue
+        scored.append((gain, occ, len(sub), sub))
+
+    scored.sort(reverse=True)
+    filtered = []
+    for gain, occ, length, sub in scored:
+        redundant = False
+        for kept_gain, kept_occ, kept_len, kept_sub in filtered:
+            if sub in kept_sub and kept_occ >= occ and kept_gain >= gain:
+                redundant = True
+                break
+        if redundant:
+            continue
+        filtered.append((gain, occ, length, sub))
+        if len(filtered) >= limit:
+            break
+
+    for gain, occ, length, sub in filtered:
+        print(f"{gain:4d} occ={occ:3d} len={length:2d} {sub!r}")
+
+
 def unpack_mode():
     packed_dict = load_dict_entries()
     plain_dict = [decode_packed_text(entry, packed_dict) for entry in packed_dict]
@@ -265,10 +386,13 @@ def repack_mode():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["unpack", "repack"])
+    parser.add_argument("mode", choices=["unpack", "repack", "suggest"])
+    parser.add_argument("--limit", type=int, default=40)
     args = parser.parse_args()
     if args.mode == "unpack":
         unpack_mode()
+    elif args.mode == "suggest":
+        suggest_mode(args.limit)
     else:
         repack_mode()
 
