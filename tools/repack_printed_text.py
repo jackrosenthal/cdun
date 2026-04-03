@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "dun_data.c"
 DICT_PATH = ROOT / "dun_pack_dict.c"
 CODE_PATHS = [
+    ROOT / "dun_move.c",
     ROOT / "dun_parse.c",
     ROOT / "dun_unix.c",
     ROOT / "dun_dos.c",

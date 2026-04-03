@@ -108,24 +108,24 @@ static void set_cdpath(struct game_state *s, const char *path)
 
 static void ls_root(void)
 {
-    dun_println("total 4\r\31051\r\274staff\a72048\r\241\r\271\a02048\r\222usr\r\2772048\r\222\r.s");
+    dun_println("total 4\r\310\r\266staff\a72048\r\214\r\2622048\r\200usr\r\2532048\r\200\r)s");
 }
 
 static void ls_usr(void)
 {
-    dun_println("total 4\r\31051\r\274staff\a72048\r\241.\r\246toukmond restricted\a3512\r\222toukmond");
+    dun_println("total 4\r\310\r\266staff\a72048\r\214.\r\220toukmond restricted\a3512\r\200toukmond");
 }
 
 static void ls_rooms(const struct game_state *s)
 {
     int i;
-    dun_println("total 16\r\31051\r\274staff\a72048\r\241.");
+    dun_println("total 16\r\310\r\266staff\a72048\r\214.");
     /* Original prepends new rooms, so list is most-recent-first; match by reversing */
     for (i = (int)s->visit_count - 1; i >= 0; i--) {
         int r = (int)s->visit_order[i];
         char sname[32];
         room_short_name(r, sname, sizeof(sname));
-        dun_print("\r\300512\r\222");
+        dun_print("\r\254512\r\200");
         dun_println(sname);
     }
 }
@@ -134,12 +134,12 @@ static void ls_room(const struct game_state *s, int cdroom)
 {
     int i;
     int8_t obj;
-    dun_println("total 4\r\31051\r\274staff\a72048\r\241.\n-\r\2143\r\303 description");
+    dun_println("total 4\r\310\r\266staff\a72048\r\214.\n-\r{3\r\261 description");
     for (i = 0; i < MAX_OBJS_PER_ROOM; i++) {
         obj = s->room_obj[cdroom][i];
         if (obj == OBJ_EMPTY) break;
         if (obj >= 0 && obj != (int8_t)OBJ_SPECIAL) {
-            dun_print("\r\272\a10\r\222");
+            dun_print("\r\245\a10\r\200");
             dun_println(get_obj_unix_file((int)obj));
         }
     }
@@ -149,21 +149,21 @@ static void ls_inven(const struct game_state *s)
 {
     int i;
     int8_t obj;
-    dun_print("total 467\r\246toukmond restricted\a351\r\274staff\a72048\r\241.");
+    dun_print("total 467\r\220toukmond restricted\a3\r\266staff\a72048\r\214.");
     for (i = 0; i < NUM_UNIX_VERBS; i++) {
         if (!UVERB_SENT(s, i)) {
-            dun_print("\n\r\27210423\r\222");
+            dun_print("\n\r\24510423\r\200");
             dun_print(unix_verb_names[i]);
         }
     }
     dun_print("\n");
     if (!s->uncompressed) {
-        dun_println("\r\272\a10\r\222paper.o.Z");
+        dun_println("\r\245\a10\r\200paper.o.Z");
     }
     for (i = 0; i < MAX_INV; i++) {
         obj = s->inventory[i];
         if (obj == OBJ_EMPTY) continue;
-        dun_print("\r\272\a10\r\222");
+        dun_print("\r\245\a10\r\200");
         dun_println(get_obj_unix_file((int)obj));
     }
 }
@@ -342,7 +342,7 @@ static void ftp_send(struct game_state *s, const char *args)
         if (strcmp(unix_verb_names[i], args) == 0) {
             UVERB_MARK_SENT(s, i);
             ftpname = (s->ftp_type == FTPTYPE_BINARY) ? "binary" : "ascii";
-            dun_print("Send\r\027 ");
+            dun_print("Sending ");
             dun_print(ftpname);
             dun_print(" file for ");
             dun_println(args);
@@ -360,7 +360,7 @@ static void ftp_send(struct game_state *s, const char *args)
                 foo = TRUE;
             } else {
                 ftpname = (s->ftp_type == FTPTYPE_BINARY) ? "binary" : "ascii";
-                dun_print("Send\r\027 ");
+                dun_print("Sending ");
                 dun_print(ftpname);
                 dun_print(" file for ");
                 print_lower(objs[counter].inv_msg);
@@ -408,19 +408,19 @@ static void ftp_shell(struct game_state *s)
         } else if (strcmp(toks[0], "binary") == 0 ||
                    strcmp(toks[0], "bin") == 0) {
             s->ftp_type = FTPTYPE_BINARY;
-            dun_println("Type set\r binary.");
+            dun_println("Type set\r\033binary.");
         } else if (strcmp(toks[0], "ascii") == 0) {
             s->ftp_type = FTPTYPE_ASCII;
-            dun_println("Type set\r ascii.");
+            dun_println("Type set\r\033ascii.");
         } else if (strcmp(toks[0], "type") == 0) {
             if (!toks[1]) {
                 dun_println("Usage: type [binary | ascii]");
             } else if (strcmp(toks[1], "binary") == 0) {
                 s->ftp_type = FTPTYPE_BINARY;
-                dun_println("Type set\r binary.");
+                dun_println("Type set\r\033binary.");
             } else if (strcmp(toks[1], "ascii") == 0) {
                 s->ftp_type = FTPTYPE_ASCII;
-                dun_println("Type set\r ascii.");
+                dun_println("Type set\r\033ascii.");
             } else {
                 dun_println("Unknown type.");
             }
@@ -428,9 +428,9 @@ static void ftp_shell(struct game_state *s)
                    strcmp(toks[0], "put") == 0) {
             ftp_send(s, toks[1]);
         } else if (strcmp(toks[0], "help") == 0) {
-            dun_println("Possible comm\r\026s\r\037:\nsend\a1quit\a1type\a0ascii  binary\a0help");
+            dun_println("Possible comm\r\022s\r\034:\nsend\a1quit\a1type\a0ascii  binary\a0help");
         } else {
-            dun_println("No such comm\r\026\r,ry help.");
+            dun_println("No such comm\r\022\r\rTry help.");
         }
     }
 
@@ -477,13 +477,13 @@ static int ucmd_ftp(struct game_state *s, char **toks)
     int is_anon;
 
     if (!toks[1]) {
-        dun_println("ftp: hostname required \r\031comm\r%line.");
+        dun_println("ftp: hostname required \r\025comm\r!line.");
         return 0;
     }
 
     if (strcmp(toks[1], "gamma") != 0) {
         if (strcmp(toks[1], "endgame") == 0) {
-            dun_println("ftp: connecti\r\031\r\tendgame\r/ allowed");
+            dun_println("ftp: connecti\r\025\r\006endgame\r( allowed");
         } else {
             dun_println("ftp: Unknown host.");
         }
@@ -492,18 +492,18 @@ static int ucmd_ftp(struct game_state *s, char **toks)
 
     /* gamma */
     if (!s->ethernet) {
-        dun_println("ftp: host\r/ respond\r\027.");
+        dun_println("ftp: host\r( responding.");
         return 0;
     }
 
-    dun_println("Connected\r gamma. FTP ver 0.9 00:00:00 01/01/70");
+    dun_println("Connected\r\033gamma. FTP ver 0.9 00:00:00 01/01/70");
     dun_print("Username: ");
     line = dun_readline();
     if (!line)
         line = "";
 
     if (strcmp(line, "toukmond") == 0) {
-        dun_println("toukmond ftp access\r/ allowed.");
+        dun_println("toukmond ftp access\r( allowed.");
         return 0;
     }
 
@@ -513,16 +513,16 @@ static int ucmd_ftp(struct game_state *s, char **toks)
         dun_println(line);
         dun_print("Password: ");
         dun_readline();
-        dun_println("Log\r\021failed.");
+        dun_println("Log\r\016failed.");
         return 0;
     }
 
     /* anonymous login */
-    dun_println("Guest log\r\021okay, send\r\\user ident as password.");
+    dun_println("Guest log\r\016okay, send\rJuser ident as password.");
     dun_print("Password: ");
     line = dun_readline();
     if (!line || line[0] == '\0') {
-        dun_println("Password\r\036required.");
+        dun_println("Password\r\032required.");
         return 0;
     }
     {
@@ -534,7 +534,7 @@ static int ucmd_ftp(struct game_state *s, char **toks)
         s->anon_ftp_pw[i] = '\0';
     }
 
-    dun_println("Guest log\r\021okay, user access restrictions apply.");
+    dun_println("Guest log\r\016okay, user access restrictions apply.");
     ftp_shell(s);
     return 0;
 }
@@ -565,7 +565,7 @@ static int ucmd_echo(struct game_state *s, char **toks)
             }
             if (is_restricted) {
                 dun_print(var);
-                dun_print(": Permissi\r\031denied");
+                dun_print(": Permissi\r\025denied");
                 nomore = 1;
             } else {
                 dun_print(" ");
@@ -580,7 +580,7 @@ static int ucmd_exit(struct game_state *s, char **toks)
 {
     (void)s;
     (void)toks;
-    dun_println("\n\r\034step back from\r1console.");
+    dun_println("\n\r\030step back from\r+console.");
     return 1;  /* signal shell exit */
 }
 
@@ -615,7 +615,7 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
     int i;
 
     if (!toks[1]) {
-        dun_println("Usage: rlog\r\021<hostname>");
+        dun_println("Usage: rlog\r\016<hostname>");
         return 0;
     }
 
@@ -623,21 +623,21 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
         /* Endgame rlogin */
         dun_print_score_total(dun_reg_score(s), FALSE);
         if (dun_reg_score(s) != 90) {
-            dun_println("\r\034have\r/ achieved enough points\r connect\r endgame.");
+            dun_println("\r\030have\r( achieved enough points\r\033connect\r\033endgame.");
             return 0;
         }
-        dun_println("\nWelcome\rsendgame\r\017\r~ truly\r\025ble adventurer.");
+        dun_println("\nWelcome\rbendgame\r\r\rm truly\r\023ble adventurer.");
         s->current_room = (int8_t)ROOM_TREASURE;
         s->endgame_active = TRUE;
         /* Place bill in endgame treasure room */
         room_obj_add(s, ROOM_ENDGAME_TREAS, (int8_t)OBJ_BILL);
-        dun_println("\n\r\034step back from\r1console.");
+        dun_println("\n\r\030step back from\r+console.");
         return 1;  /* exit unix shell */
     }
 
     if (strcmp(toks[1], "gamma") != 0) {
         if (strcmp(toks[1], "pokey") == 0) {
-            dun_println("Can't rlog\r\021back\r localhost");
+            dun_println("Ca\r*rlog\r\016back\r\033localhost");
         } else {
             dun_println("No such host.");
         }
@@ -646,7 +646,7 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
 
     /* rlogin gamma */
     if (!s->ethernet) {
-        dun_println("Host\r/ respond\r\027.");
+        dun_println("Host\r( responding.");
         return 0;
     }
 
@@ -656,11 +656,11 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
         p = "";
 
     if (strcmp(p, "worms") != 0) {
-        dun_println("\nlog\r\021incorrect");
+        dun_println("\nlog\r\016incorrect");
         return 0;
     }
 
-    dun_print("\n\r\034beg\r\021\r\tfeel strange for\r\005moment\rV\r\030 lose\r\\items.");
+    dun_print("\n\r\030beg\r\016\r\006feel strange for\r\003moment\rF\r\024 lose\rJitems.");
 
     /* Move all inventory to computer room */
     for (i = 0; i < MAX_INV; i++) {
@@ -672,7 +672,7 @@ static int ucmd_rlogin(struct game_state *s, char **toks)
     }
 
     s->current_room = (int8_t)ROOM_RECEIVING;
-    dun_println("\n\r\034step back from\r1console.");
+    dun_println("\n\r\030step back from\r+console.");
     return 1;  /* exit unix shell */
 }
 
@@ -688,7 +688,7 @@ static int ucmd_uncompress(struct game_state *s, char **toks)
 
     if (s->uncompressed ||
         (strcmp(args, "paper.o") != 0 && strcmp(args, "paper.o.z") != 0)) {
-        dun_println("Uncompress comm\r%failed.");
+        dun_println("Uncompress comm\r!failed.");
         return 0;
     }
 
@@ -708,13 +708,13 @@ static int ucmd_cat(struct game_state *s, char **toks)
     int namelen;
 
     if (!toks[1]) {
-        dun_println("Usage: c\r\020<ascii-file-name>");
+        dun_println("Usage: c\r\014<ascii-file-name>");
         return 0;
     }
     args = toks[1];
 
     if (strchr(args, '/') != NULL) {
-        dun_println("cat: only files\r#current directory allowed.");
+        dun_println("cat: only files\r current directory allowed.");
         return 0;
     }
 
@@ -743,10 +743,10 @@ static int ucmd_cat(struct game_state *s, char **toks)
             if (found_in_list) {
                 dun_println("Ascii files only.");
             } else {
-                dun_println("File\r/ found.");
+                dun_println("File\r( found.");
             }
         } else {
-            dun_println("File\r/ found.");
+            dun_println("File\r( found.");
         }
         return 0;
     }
@@ -759,7 +759,7 @@ static int ucmd_cat(struct game_state *s, char **toks)
         }
     }
 
-    dun_println("File\r/ found.");
+    dun_println("File\r( found.");
     return 0;
 }
 
@@ -781,10 +781,10 @@ static void dun_login(struct game_state *s)
         line = dun_readline();
 
         if (!is_toukmond || !line || strcmp(line, "robert") != 0) {
-            dun_println("log\r\021incorrect");
+            dun_println("log\r\016incorrect");
         } else {
             s->logged_in = TRUE;
-            dun_println("\nWelcome\r Unix\n\nPlease clean up\r\\directories\rP filesystem\r\036gett\r\027 full.\nOur tcp/ip link\r gamma\rKlittle flaky, but seems\r work.\n\r\023 current versi\r\031\r\022ftp can only send files from\r\\home\ndirectory\rVdeletes\r\032m after\r\032y\r2sent!  Be c\r\014ful.\n\nNote: Restricted bourne shell\r#use.\n");
+            dun_println("\nWelcome\r\033Unix\n\nPlease clean up\rJdirectories\rB filesystem\r\032getting full.\nOur tcp/ip link\r\033gamma\r?little flaky, but seems\r\033work.\n\r\021 current versi\r\025\r\020ftp\r' only send files from\rJhome\ndirectory\rFdeletes\r\026m after\r\026y\r,sent!  Be c\r\tful.\n\nNote: Restricted bourne shell\r use.\n");
         }
     }
 }
@@ -842,10 +842,10 @@ static void unix_shell(struct game_state *s)
 #else
                 dun_print(buf);
 #endif
-                dun_println(":\r/ found.");
+                dun_println(":\r( found.");
             } else {
                 dun_print(verb);
-                dun_println(":\r/ found.");
+                dun_println(":\r( found.");
             }
         }
     }
