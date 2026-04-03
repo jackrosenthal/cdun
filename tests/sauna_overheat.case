@@ -1,0 +1,62 @@
+# Navigate to the sauna through normal play, then overheat it.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+sw
+take key
+ne
+in
+w
+w
+put cpu in cabinet
+type
+toukmond
+robert
+ftp gamma
+idontknowwhatistheusername
+idontknowwhatisthepassword
+uncompress paper.o.Z
+cat paper.o
+exit
+read paper
+type
+ftp gamma
+anonymous
+worms
+type binary
+send lamp.o
+quit
+rlogin gamma
+worms
+take lamp
+e
+n
+e
+take weight
+down
+put weight on button
+nw
+u
+se
+d
+nw
+ne
+w
+s
+e
+turn dial clockwise
+turn dial clockwise
+turn dial clockwise
+turn dial clockwise

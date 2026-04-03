@@ -49,13 +49,10 @@ int special_move(struct game_state *s, int from_room, int dir)
     switch (from_room) {
 
     case ROOM_BUILDING_FRONT:
-        if (dir == DIR_IN) {
-            if (obj_in_inv(s, OBJ_KEY))
-                return ROOM_OLD_BUILDING;
-            dun_println("\r\030do\r*have\r\003key\rAcan open th\r\adoor.");
-            return -1;
-        }
-        break;
+        if (obj_in_inv(s, OBJ_KEY))
+            return ROOM_OLD_BUILDING;
+        dun_println("\r\030do\r*have\r\003key\rAcan open th\r\adoor.");
+        return -1;
 
     case ROOM_BEAR_HANGOUT:
         if (obj_in_room(s, ROOM_BEAR_HANGOUT, (int8_t)POBJ_BEAR)) {
@@ -222,6 +219,7 @@ int do_move(struct game_state *s, int dir)
         s->current_room = (int8_t)dest;
     }
     s->lastdir = (int8_t)dir;
+    s->redesc = TRUE;
 
     /* Bear follows if it's been fed and is in the original room */
     if (s->bear_following) {

@@ -1,0 +1,167 @@
+# Reach the maze through normal play, then traverse every successful maze exit.
+# Use LOOK after each maze move so room descriptions must match exactly.
+take shovel
+e
+e
+dig
+take cpu
+se
+take food
+se
+feed bear
+take key
+nw
+nw
+ne
+ne
+in
+w
+put cpu in vax
+type
+toukmond
+robert
+ftp gamma
+idontknowwhatistheusername
+idontknowwhatisthepassword
+uncompress paper.o.Z
+cat paper.o
+exit
+read paper
+type
+ftp gamma
+anonymous
+worms
+type binary
+send lamp.o
+quit
+rlogin gamma
+worms
+take lamp
+e
+n
+e
+look
+take weight
+down
+look
+up
+look
+down
+look
+put weight on button
+look
+e
+look
+w
+look
+ne
+look
+se
+look
+sw
+look
+d
+look
+nw
+look
+n
+look
+s
+look
+e
+look
+w
+look
+ne
+look
+nw
+look
+sw
+look
+d
+look
+u
+look
+w
+look
+ne
+look
+nw
+look
+sw
+look
+s
+look
+u
+look
+e
+look
+u
+look
+d
+look
+u
+look
+se
+look
+w
+look
+u
+look
+se
+look
+d
+look
+se
+look
+d
+look
+nw
+look
+n
+look
+s
+look
+e
+look
+w
+look
+se
+look
+sw
+look
+u
+look
+d
+look
+ne
+look
+d
+look
+nw
+look
+u
+look
+se
+look
+d
+look
+nw
+look
+nw
+look
+se
+look
+se
+look
+d
+look
+nw
+look
+nw
+look
+s
+look
+n
+look
+quit
