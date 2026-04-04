@@ -11,10 +11,7 @@
 /* Print the full description of a room, including objects and exits.
  * Respects gmode (MODE_MOBY skips long desc if already visited).
  * Prints darkness message if room is unlit. */
-void room_look(struct game_state *s);
-
-/* Force-print the full description regardless of visited/gmode */
-void room_describe(const struct game_state *s, int room);
+void room_look(struct game_state *s, int forced);
 
 /* Print only the short room name (e.g. for compact displays) */
 void room_print_name(int room);

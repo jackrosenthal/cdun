@@ -78,7 +78,4 @@ int  pobj_in_silent(int room, int8_t pobj);
 /* Returns 1 if OBJ_SPECIAL is in the room's mutable object list */
 int  room_has_special(const struct game_state *s, int room);
 
-/* Move all objects from src_room to dest_room (for break-cable scatter) */
-void room_obj_move_all(struct game_state *s, int src_room, int dest_room);
-
 #endif /* DUN_OBJ_H */

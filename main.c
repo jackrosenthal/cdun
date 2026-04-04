@@ -33,7 +33,7 @@ int main(void)
         /* Describe room when entering a new one or after restore */
         if (gs.current_room != last_room || gs.redesc) {
             gs.redesc = FALSE;
-            room_look(&gs);
+            room_look(&gs, 0);
             last_room = gs.current_room;
         }
 

@@ -15,13 +15,7 @@ void room_print_name(int room)
     dun_println(rooms[room].name);
 }
 
-void room_describe(const struct game_state *s, int room)
-{
-    dun_println(rooms[room].full_desc);
-    room_print_objects(s, room);
-}
-
-void room_look(struct game_state *s)
+void room_look(struct game_state *s, int forced)
 {
     int room = (int)(uint8_t)s->current_room;
     int lit  = room_is_lit(s, room);
@@ -35,11 +29,10 @@ void room_look(struct game_state *s)
     room_print_name(room);
     first_visit = !s->visited[room];
 
-    /* In MODE_MOBY, skip long desc after first visit */
-    if (s->gmode == MODE_MOBY && s->visited[room]) {
-    } else {
+    /* In MODE_SUPERB, always skip long desc; in MODE_MOBY, skip after first visit.
+     * Explicit look (forced) always shows long desc. */
+    if (forced || (s->gmode != MODE_SUPERB && !(s->gmode == MODE_MOBY && s->visited[room])))
         dun_println(rooms[room].full_desc);
-    }
 
     /* Handle OBJ_SPECIAL in this room before loose objects, matching dunnet.el. */
     if (room_has_special(s, room))

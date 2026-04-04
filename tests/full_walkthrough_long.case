@@ -1,0 +1,316 @@
+# Full deterministic dunnet walkthrough for DUNNET_SEED=1 / DUNNET_TIME=12:00:00.
+# One command per line. Lines starting with # are comments.
+long
+take shovel
+e
+e
+dig
+look
+take cpu
+se
+take food
+se
+examine bear
+feed bear
+look
+take key
+sw
+take bracelet
+ne
+nw
+nw
+ne
+drop key
+ne
+in
+sw
+take key
+ne
+in
+e
+examine bins
+w
+w
+put cpu in cabinet
+type
+toukmond
+robert
+ls
+ftp gamma
+idontknowwhatistheusername
+idontknowwhatisthepassword
+uncompress paper.o.Z
+cat paper.o
+exit
+inventory
+read paper
+type
+ftp gamma
+anonymous
+worms
+type binary
+send bracelet.o
+send lamp.o
+send shovel.o
+send key.o
+quit
+rlogin gamma
+worms
+take all
+e
+n
+e
+take preserver
+down
+drop preserver
+drop shovel
+drop bracelet
+drop key
+up
+take weight
+down
+put weight on button
+take all
+nw
+u
+take statue
+take floppy
+se
+d
+nw
+ne
+w
+drop floppy
+s
+e
+turn dial clockwise
+turn dial clockwise
+turn dial clockwise
+examine diamond
+turn dial counterclockwise
+turn dial counterclockwise
+turn dial counterclockwise
+w
+n
+take floppy
+e
+d
+nw
+u
+se
+d
+nw
+nw
+s
+s
+inventory
+save mygame
+swim
+s
+put bracelet in chute
+put diamond in chute
+s
+take gold
+e
+e
+s
+d
+put gold in urinal
+flush urinal
+n
+sleep
+d
+sw
+e
+u
+dig
+take platinum
+d
+w
+ne
+u
+s
+put platinum in urinal
+flush urinal
+n
+d
+sw
+w
+d
+e
+take towel
+d
+s
+s
+s
+put floppy in pc
+reset
+1200
+dir
+type foo.txt
+exit
+n
+n
+n
+n
+n
+u
+examine box
+put key in box
+u
+u
+ne
+ne
+take axe
+d
+n
+w
+458
+cut cable with axe
+take key
+e
+n
+take lamp
+take license
+take silver
+w
+put silver in mail
+n
+n
+e
+e
+e
+e
+e
+take coins
+w
+w
+w
+w
+n
+take egg
+s
+w
+s
+s
+put egg in mail
+put coins in mail
+n
+n
+n
+n
+e
+e
+e
+e
+e
+examine bus
+in
+s
+s
+s
+w
+w
+w
+w
+w
+nw
+out
+n
+take bone
+e
+e
+take acid
+switch switch
+n
+take glycerine
+w
+examine bone
+take jar
+take ruby
+s
+w
+s
+in
+se
+out
+e
+e
+e
+e
+n
+n
+put acid in jar
+put glycerine in jar
+drop jar
+in
+n
+n
+put ruby in disposal
+d
+take amethyst
+u
+put amethyst in disposal
+d
+ne
+sw
+u
+u
+w
+w
+s
+w
+s
+se
+s
+e
+s
+w
+type
+rlogin endgame
+exit
+
+# First endgame trip: carry 8 treasures across, answer first 3 questions.
+drop key
+drop license
+drop bone
+take all
+n
+n
+answer snoopy
+n
+answer grizzly
+n
+answer 20
+drop bracelet
+drop diamond
+drop gold
+drop platinum
+drop silver
+drop egg
+drop coins
+drop ruby
+
+# Return for the final treasure, answer next 3 questions, and finish.
+s
+answer robert
+s
+answer 24
+s
+answer cpu
+s
+take amethyst
+n
+n
+answer tcp
+n
+answer worms
+n
+answer 4
+n
+take mona
+s
+drop mona
+drop amethyst
+score
+quit

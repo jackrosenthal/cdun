@@ -180,7 +180,7 @@ void special_object(struct game_state *s)
         dun_println(sauna_msgs[lvl]);
         if (s->sauna_level == 3) {
             /* RMS statuette melts into diamond */
-            if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
+            if (obj_accessible(s, OBJ_RMS)) {
                 dun_println(
 "\r\030notice\r+wax \r\025\r\024r statuette beginning\r\033melt, until it completely\nmelts\r\nf\r\r\r`left with\r\003beautiful diamond!");
                 if (obj_in_inv(s, OBJ_RMS)) {
@@ -192,7 +192,7 @@ void special_object(struct game_state *s)
                 }
             }
             /* Floppy melts */
-            if (obj_in_inv(s, OBJ_FLOPPY) || obj_in_room(s, room, OBJ_FLOPPY)) {
+            if (obj_accessible(s, OBJ_FLOPPY)) {
                 dun_println(
 "\r\030notice\rJfloppy disk beginning\r\033melt\r\rAs\r1grab for it,\r\026\ndisk bursts\r\013\r\006flames\rFdisintegrates.");
                 inv_remove(s, OBJ_FLOPPY);
@@ -239,9 +239,7 @@ void verb_examine(struct game_state *s, int8_t obj, char **toks)
             dun_println("I\r[know wh\r\014\r6is.");
             return;
         }
-        /* Force full description (clear visited flag) */
-        s->visited[room] = 0;
-        room_look(s);
+        room_look(s, 1);
         return;
     }
 
@@ -841,7 +839,7 @@ static void sauna_heat(struct game_state *s, int level)
         dun_println(msgs[level]);
 
     if (level == 3) {
-        if (obj_in_inv(s, OBJ_RMS) || obj_in_room(s, room, OBJ_RMS)) {
+        if (obj_accessible(s, OBJ_RMS)) {
             dun_println(
 "\r\030notice\r+wax \r\025\r\024r statuette beginning\r\033melt, until it completely\nmelts\r\nf\r\r\r`left with\r\003beautiful diamond!");
             if (obj_in_inv(s, OBJ_RMS)) {
@@ -852,7 +850,7 @@ static void sauna_heat(struct game_state *s, int level)
                 room_obj_add(s, room, OBJ_DIAMOND);
             }
         }
-        if (obj_in_inv(s, OBJ_FLOPPY) || obj_in_room(s, room, OBJ_FLOPPY)) {
+        if (obj_accessible(s, OBJ_FLOPPY)) {
             dun_println(
 "\r\030notice\rJfloppy disk beginning\r\033melt\r\rAs\r1grab for it,\r\026\ndisk bursts\r\013\r\006flames\rFdisintegrates.");
             inv_remove(s, OBJ_FLOPPY);

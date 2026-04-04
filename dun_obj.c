@@ -264,18 +264,6 @@ int room_has_special(const struct game_state *s, int room)
     return FALSE;
 }
 
-void room_obj_move_all(struct game_state *s, int src_room, int dest_room)
-{
-    int i;
-    for (i = 0; i < MAX_OBJS_PER_ROOM; i++) {
-        int8_t obj = s->room_obj[src_room][i];
-        if (obj == OBJ_EMPTY)
-            break;
-        room_obj_add(s, dest_room, obj);
-        s->room_obj[src_room][i] = OBJ_EMPTY;
-    }
-}
-
 void inv_print(const struct game_state *s)
 {
     int i, j;
