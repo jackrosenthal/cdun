@@ -93,7 +93,8 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     (void)s;
     (void)obj;
     (void)toks;
-    dun_println("Welcome\r\033dunnet by R\r\025Schnell (ronnie@driver-aces.com - @RonnieSchnell).");
+    dun_println("Welcome\r\033dunnet, originally by R\r\025Schnell (ronnie@driver-aces.com).");
+    dun_println("Unofficial C port by Jack Rosenthal (github.com/jackrosenthal).");
     dun_println("Here\r\032some useful\r\013formati\r\025(read c\r\tfully because\r\026re\r,one");
     dun_println("or more clues\r \r\031):");
     dun_println("- If\r1have\r\003key\rAcan open\r\003door,\r1do\r( need\r\033explicitly");
@@ -125,13 +126,6 @@ static void v_help(struct game_state *s, int8_t obj, char **toks)
     dun_newline();
     dun_println("- If\r1go down\r\003hole\refloor without\r\017 aid such as\r\003ladder,");
     dun_println(" \r1probably wo\r*be able\r\033get back up\r+way\r1came, if\r%all.");
-    dun_newline();
-    dun_println("- To run th\r\agame\r batch mode (no Emacs window), use:");
-    dun_println("\a2emacs -batch -l dunnet");
-    dun_println("NOTE: Th\r\agame *should* be run\r batch mode!");
-    dun_newline();
-    dun_println("If\r1have questions or comments, please contact ronnie@driver-aces.com");
-    dun_println("My home page\r\032http://www.driver-aces.com/ronnie.html");
 }
 
 static void v_quit(struct game_state *s, int8_t obj, char **toks)
