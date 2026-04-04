@@ -9,3 +9,10 @@ __pycache__
 *.com
 mygame
 *.sym
+*.profraw
+*.diff
+*.out
+dunnet-cov*
+*.profdata
+coverage.info
+coverage/
