@@ -349,21 +349,25 @@ void verb_take(struct game_state *s, int8_t obj, char **toks)
     /* "take all" */
     if (dun_stricmp(toks[1], "all") == 0) {
         int gotsome = FALSE;
+        int8_t snap[MAX_OBJS_PER_ROOM];
+        int nsnap = 0;
         if (s->inbus) {
             dun_println("\rutake\r\017ything while\ribus.");
             return;
         }
+        /* Snapshot room objects first (like Lisp dolist over a fixed list) */
         for (i = 0; i < MAX_OBJS_PER_ROOM; i++) {
             int8_t o = s->room_obj[room][i];
             if (o == OBJ_EMPTY) break;
+            snap[nsnap++] = o;
+        }
+        for (i = 0; i < nsnap; i++) {
+            int8_t o = snap[i];
             if (o >= 0 && o != (int8_t)OBJ_SPECIAL) {
                 gotsome = TRUE;
                 dun_print(objs[(int)o].inv_msg);
                 dun_print(": ");
                 take_object(s, o);
-                /* room array shifts on success; restart only then */
-                if (!obj_in_room(s, room, o))
-                    i = -1;
             }
         }
         if (!gotsome)

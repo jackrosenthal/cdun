@@ -1,0 +1,59 @@
+# Go to the weight room, then take all.
+take shovel
+e
+e
+dig
+look
+take cpu
+se
+take food
+se
+examine bear
+feed bear
+look
+take key
+sw
+take bracelet
+ne
+nw
+nw
+ne
+drop key
+ne
+in
+sw
+take key
+ne
+in
+e
+examine bins
+w
+w
+put cpu in cabinet
+type
+toukmond
+robert
+ls
+uncompress paper.o.Z
+cat paper.o
+exit
+inventory
+read paper
+type
+ftp gamma
+anonymous
+worms
+type binary
+send bracelet.o
+send lamp.o
+send shovel.o
+send key.o
+quit
+rlogin gamma
+worms
+take all
+e
+n
+e
+take all
+eat life preserver
